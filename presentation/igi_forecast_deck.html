@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGI Airport Traffic Forecast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THEME — "Night at the airfield"
+   navy sky · airport-signage yellow · radar cyan · split-flap board
+   ============================================================ */
+:root{
+  --bg:#0B1526; --bg-deep:#060C18; --panel:#0E1B30; --panel-2:#13233D;
+  --hair:rgba(159,176,200,.13); --hair-2:rgba(159,176,200,.24);
+  --ink:#EAF0F8; --ink-2:#A7B6CC; --ink-3:#6F8199;
+  --amber:#FFC233; --amber-ink:#14110A;
+  --cyan:#2BC4BF; --cyan-dim:#173F4C; --grey:#6F8199; --red:#E5534B;
+  --tile:#0C1422;
+  --sans:'Barlow','Bahnschrift','Segoe UI',system-ui,sans-serif;
+  --cond:'Barlow Condensed','Bahnschrift Condensed','Bahnschrift','Arial Narrow',sans-serif;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#03060C;overflow:hidden;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#stage{
+  position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;
+  transform-origin:center center;
+  background:
+    radial-gradient(1100px 700px at 80% 28%, rgba(43,196,191,.07), transparent 60%),
+    radial-gradient(900px 600px at 8% 105%, rgba(255,194,51,.06), transparent 60%),
+    linear-gradient(180deg,#0B1526 0%,#070F1D 100%);
+}
+.bg-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(159,176,200,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(159,176,200,.045) 1px,transparent 1px);
+  background-size:80px 80px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 85%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 85%)}
+
+/* ---------- persistent chrome ---------- */
+.chrome-top{position:absolute;left:120px;right:120px;top:46px;height:48px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+.sign{display:flex;height:44px;border-radius:6px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.sign-y{display:flex;align-items:center;gap:8px;background:var(--amber);color:var(--amber-ink);font:700 26px/1 var(--cond);padding:0 14px;letter-spacing:.04em}
+.sign-y svg{width:22px;height:22px;transform:rotate(45deg)}
+.sign-b{display:flex;align-items:center;background:#05080F;color:var(--amber);font:600 22px/1 var(--cond);padding:0 16px;letter-spacing:.12em}
+.chrome-right{display:flex;align-items:center;gap:22px;font:500 15px/1 var(--mono);color:var(--ink-3);letter-spacing:.08em}
+.counter{display:flex;gap:3px}
+.counter span{display:inline-grid;place-items:center;width:24px;height:32px;background:var(--tile);border-radius:4px;color:var(--ink);font:700 20px/1 var(--mono);position:relative}
+.counter span::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#03060C}
+.counter i{font-style:normal;color:var(--ink-3);padding:0 4px;align-self:center}
+.steps{display:flex;gap:6px}
+.steps b{width:8px;height:8px;border-radius:50%;background:#26344C;transition:background .3s}
+.steps b.on{background:var(--amber)}
+#stage:not(.on-intro) .coords{display:none}
+
+.runway{position:absolute;left:120px;right:120px;bottom:22px;height:40px;z-index:5;pointer-events:none}
+.runway svg{width:100%;height:100%;overflow:visible}
+.rw-light{fill:#24324A;animation:chase 3.2s linear infinite}
+@keyframes chase{0%,6%{fill:#24324A}2%{fill:var(--amber)}}
+#rwPlane{transition:transform 1.1s cubic-bezier(.6,0,.25,1)}
+.hint{position:absolute;right:120px;bottom:70px;z-index:5;font:500 15px/1 var(--mono);color:var(--ink-3);letter-spacing:.08em;opacity:0;transition:opacity .4s}
+.hint.show{opacity:1;animation:nudge 1.6s ease-in-out infinite}
+.hint kbd{display:inline-grid;place-items:center;min-width:26px;height:24px;margin-left:6px;border:1px solid var(--hair-2);border-radius:5px;color:var(--amber);font:700 14px/1 var(--mono)}
+@keyframes nudge{50%{transform:translateX(6px)}}
+
+/* ---------- slides & transitions ---------- */
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(70px);
+  transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s linear .9s}
+.slide.is-active{opacity:1;visibility:visible;transform:none;transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s}
+.slide.is-past{transform:translateX(-70px)}
+.abs{position:absolute}
+
+/* entrance on slide enter */
+.rise{opacity:0;transform:translateY(22px)}
+.slide.play .rise{animation:rise .85s var(--ease) forwards;animation-delay:var(--d,0s)}
+/* entrance on build step */
+[data-step]{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .7s var(--ease)}
+[data-step].on{opacity:1;transform:none}
+.srise{opacity:0;transform:translateY(16px)}
+[data-step].on .srise{animation:rise .8s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.fade{opacity:0}
+.slide.play .fade{animation:fade 1.2s ease forwards;animation-delay:var(--d,0s)}
+@keyframes fade{to{opacity:1}}
+
+/* shared bits */
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font:500 16px/1 var(--mono);letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase}
+.eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(255,194,51,.6);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,194,51,.55)}80%,100%{box-shadow:0 0 0 12px rgba(255,194,51,0)}}
+.gate{display:inline-flex;height:34px;border-radius:5px;overflow:hidden;font:700 20px/1 var(--cond);letter-spacing:.1em}
+.gate b{display:grid;place-items:center;background:var(--amber);color:var(--amber-ink);padding:0 12px}
+.gate span{display:grid;place-items:center;background:#05080F;color:var(--amber);padding:0 14px}
+
+/* ---------- split-flap tiles ---------- */
+.flaps{display:flex;gap:8px}
+.flap{position:relative;display:grid;place-items:center;width:84px;height:116px;border-radius:8px;overflow:hidden;
+  background:linear-gradient(180deg,#141E30 0 50%,#0D1626 50% 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 22px rgba(0,0,0,.45);
+  font:700 96px/1 var(--cond);color:var(--ink)}
+.flap::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#03060C}
+.flap::before{content:'';position:absolute;left:4px;right:4px;top:50%;height:8px;margin-top:-4px;
+  background:radial-gradient(circle at 0 50%,#2A3850 3px,transparent 3.5px),radial-gradient(circle at 100% 50%,#2A3850 3px,transparent 3.5px);z-index:2}
+.flap b{display:block;transform-origin:50% 50%}
+.flap.flick b{animation:flick .1s ease-out}
+@keyframes flick{0%{transform:scaleY(.1);filter:brightness(1.8)}100%{transform:none}}
+.flaps.amber .flap{color:var(--amber)}
+
+/* ============================================================
+   SLIDE 1 — INTRO
+   ============================================================ */
+.radar{position:absolute;left:760px;top:-340px;width:1520px;height:1520px;border-radius:50%;pointer-events:none;
+  background:repeating-radial-gradient(circle,transparent 0 129px,rgba(159,176,200,.09) 129px 130px);
+  -webkit-mask-image:radial-gradient(circle,#000 35%,transparent 70%);mask-image:radial-gradient(circle,#000 35%,transparent 70%)}
+.radar::before,.radar::after{content:'';position:absolute;background:rgba(159,176,200,.07)}
+.radar::before{left:50%;top:0;bottom:0;width:1px}
+.radar::after{top:50%;left:0;right:0;height:1px}
+.sweep{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(43,196,191,0) 0deg,rgba(43,196,191,0) 290deg,rgba(43,196,191,.13) 356deg,rgba(43,196,191,.32) 360deg);
+  animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blip{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--cyan);opacity:0;animation:blip 9s linear infinite}
+@keyframes blip{0%{opacity:0}1%{opacity:1;box-shadow:0 0 0 0 rgba(43,196,191,.6)}14%{opacity:.15;box-shadow:0 0 0 14px rgba(43,196,191,0)}100%{opacity:0}}
+
+.s1-left{left:120px;top:184px;width:1040px}
+.s1-sub{margin-top:30px;font:500 32px/1.3 var(--sans);color:var(--ink);max-width:980px}
+.s1-sub em{font-style:normal;color:var(--amber)}
+
+.board{left:1232px;top:184px;width:568px;padding:22px 22px 16px;border-radius:14px;
+  background:rgba(5,9,17,.86);border:1px solid var(--hair-2);box-shadow:0 30px 60px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+.board-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--hair)}
+.board-title{display:flex;align-items:center;gap:12px;font:700 32px/1 var(--cond);letter-spacing:.14em;color:var(--amber)}
+.board-title svg{width:26px;height:26px;transform:rotate(60deg)}
+.board-clock{font:500 15px/1 var(--mono);color:var(--ink-3);letter-spacing:.1em}
+.board-cols,.board-row{display:grid;grid-template-columns:92px 1fr 136px;align-items:center;column-gap:10px}
+.board-cols{padding:12px 6px 8px;font:500 13px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
+.board-row{height:58px;padding:0 6px;border-radius:6px;font:500 21px/1 var(--mono);color:var(--ink);white-space:pre}
+.board-row:nth-child(odd){background:rgba(159,176,200,.045)}
+.board-row .flt{color:var(--amber)}
+.board-row .st{color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.board-row.now{background:rgba(255,194,51,.09);box-shadow:inset 3px 0 0 var(--amber)}
+.board-row.now .st{color:var(--amber)}
+.board-row.now .st i{width:8px;height:8px;border-radius:50%;background:var(--amber);animation:blink 1.1s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.15}}
+.board-foot{margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font:500 14px/1.4 var(--mono);color:var(--ink-3);letter-spacing:.06em}
+.board-foot b{color:var(--amber);font-weight:500}
+
+.flight{left:120px;top:664px;width:1680px;height:290px}
+.flight svg{width:100%;height:100%;overflow:visible}
+.fl-lbl{font:500 14px var(--mono);letter-spacing:.12em;fill:var(--ink-3)}
+.fl-lbl.amber{fill:var(--amber)}
+
+.s1-src{left:120px;top:984px;font:400 14px/1 var(--mono);color:var(--ink-3);letter-spacing:.04em}
+
+/* ============================================================
+   SLIDE 2 — THE DATA
+   ============================================================ */
+.s2-head{left:120px;top:126px;width:1680px}
+.s2-title{margin-top:14px;font:700 56px/1.05 var(--cond);letter-spacing:.005em}
+.s2-title em{font-style:normal;color:var(--amber)}
+
+.panel{border-radius:14px;background:rgba(14,27,48,.72);border:1px solid var(--hair)}
+.panel-k{font:500 14px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
+
+.src-grid{left:120px;top:276px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.src{height:272px;padding:26px 28px;border-radius:14px;background:rgba(14,27,48,.72);border:1px solid var(--hair)}
+.src.target{background:rgba(255,194,51,.07);border-color:rgba(255,194,51,.4)}
+.src-top{display:flex;justify-content:space-between;align-items:flex-start}
+.src-ico{width:60px;height:60px;border-radius:12px;display:grid;place-items:center;background:var(--panel-2);color:var(--ink-2)}
+.src.target .src-ico{background:var(--amber);color:var(--amber-ink)}
+.src-ico svg{width:32px;height:32px}
+.src-qty{text-align:right;font:500 17px/1.35 var(--mono);color:var(--ink-3)}
+.src-qty b{display:block;font:700 34px/1.1 var(--mono);color:var(--amber)}
+.src-name{margin-top:26px;font:600 28px/1.15 var(--sans);color:var(--ink);display:flex;align-items:center;gap:12px}
+.src-name .tag{font:700 13px/1 var(--mono);letter-spacing:.14em;padding:5px 8px;border-radius:4px;background:var(--amber);color:var(--amber-ink)}
+.src-why{margin-top:10px;font:400 21px/1.35 var(--sans);color:var(--ink-2)}
+.manifest-foot{left:120px;top:868px;width:1680px;display:flex;align-items:center;gap:16px;padding:18px 24px;border-radius:12px;border:1px dashed var(--hair-2);font:500 22px/1.3 var(--sans);color:var(--ink-2)}
+.manifest-foot svg{flex:none;width:26px;height:26px;color:var(--amber)}
+.manifest-foot b{color:var(--ink);font-weight:600}
+
+.chart{left:120px;top:276px;width:1680px;height:386px;padding:16px 20px 8px}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start}
+.chart-title{font:600 24px/1.2 var(--sans)}
+.chart-title span{display:block;margin-top:4px;font:400 18px/1.2 var(--sans);color:var(--ink-3)}
+.chart-ok{display:flex;align-items:center;gap:10px;font:500 16px/1.3 var(--mono);color:var(--ink-2);letter-spacing:.04em;text-align:right}
+.chart-ok i{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.chart svg{display:block;width:1640px;height:298px;margin-top:4px;overflow:visible}
+.gridl{stroke:rgba(159,176,200,.12);stroke-width:1;shape-rendering:crispEdges}
+.ax{font:500 15px var(--mono);fill:var(--ink-3)}
+.ann{font:500 17px var(--sans);fill:var(--ink-2)}
+.ann b,.ann tspan.b{font-weight:600;fill:var(--ink)}
+.ann-fade{opacity:0;transition:opacity .6s}
+.ann-fade.on{opacity:1}
+.light{fill:#24324A;transition:fill .25s}
+.light.on{fill:var(--amber)}
+.tip-box{fill:#050A13;stroke:var(--hair-2)}
+.tip-t{font:600 16px var(--sans);fill:var(--ink)}
+.tip-v{font:500 15px var(--mono);fill:var(--ink-2)}
+
+.proofs{left:120px;top:686px;width:1680px;height:304px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.proof{padding:18px 22px;position:relative;overflow:hidden}
+.proof-k{font:500 14px/1 var(--mono);letter-spacing:.14em;color:var(--amber)}
+.proof-h{margin-top:8px;font:700 32px/1.05 var(--cond);letter-spacing:.01em}
+.proof-c{position:absolute;left:22px;right:22px;bottom:14px;font:400 17px/1.35 var(--sans);color:var(--ink-3)}
+.proof-c b{color:var(--ink-2);font-weight:600}
+.scat{display:block;width:500px;height:170px;margin-top:6px;overflow:visible}
+.scat-state{font:600 16px var(--mono);fill:var(--ink)}
+.big{font:600 52px/1 var(--sans);letter-spacing:-.01em;margin-top:10px}
+.big small{font:500 22px var(--sans);color:var(--ink-2);margin-left:6px}
+.bars{margin-top:14px;display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:1fr auto;row-gap:5px;font:500 17px/1 var(--sans);color:var(--ink-2)}
+.bar-row .n{font:500 16px var(--mono);color:var(--ink)}
+.track{grid-column:1/-1;height:8px;border-radius:4px;background:var(--cyan-dim);overflow:hidden;position:relative}
+.track.grey{background:#1E2A3E}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:var(--cyan);transition:width 1.3s var(--ease)}
+.fill.grey{background:var(--grey)}
+.fill.range{background:repeating-linear-gradient(135deg,rgba(43,196,191,.55) 0 4px,rgba(43,196,191,.25) 4px 8px)}
+
+/* ============================================================
+   SLIDES 3–8 — EDA INSIGHTS
+   ============================================================ */
+.eda-head{left:120px;top:126px;width:1680px}
+.eda-title{margin-top:14px;font:700 54px/1.05 var(--cond);letter-spacing:.005em;white-space:nowrap}
+.eda-title em{font-style:normal;color:var(--amber)}
+
+.main{left:120px;top:276px;width:1190px;height:714px;padding:18px 22px}
+.evid{left:1340px;top:276px;width:460px;height:714px;padding:8px 24px 20px;display:flex;flex-direction:column}
+.ev{padding:14px 0 13px;border-top:1px solid var(--hair)}
+.ev:first-child{border-top:0}
+.ev-k{font:500 14px/1.2 var(--mono);letter-spacing:.12em;color:var(--amber)}
+.ev-big{margin-top:9px;font:600 44px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap}
+.ev-big small{font:500 22px var(--sans);color:var(--ink-2);margin-left:6px;letter-spacing:0}
+.ev-lbl{margin-top:8px;font:500 20px/1.3 var(--sans);color:var(--ink)}
+.ev-tag{margin-top:7px;font:500 16px/1.35 var(--sans);color:var(--ink-3)}
+.ev-model{margin-top:auto;padding:14px 16px;border-radius:10px;background:rgba(255,194,51,.07);border:1px solid rgba(255,194,51,.32);font:500 19px/1.4 var(--sans);color:var(--ink)}
+.ev-model b{display:block;margin-bottom:7px;font:500 14px/1 var(--mono);letter-spacing:.14em;color:var(--amber)}
+/* one or two proofs: centre them and let the number carry the panel */
+.evid.few .ev:first-child{margin-top:auto}
+.evid.few .ev{padding:20px 0 19px}
+.evid.few .ev-big{font-size:56px}
+.evid.few .ev-lbl{font-size:22px;margin-top:10px}
+
+.ch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.ch-title{font:600 24px/1.2 var(--sans)}
+.ch-title span{display:block;margin-top:4px;font:400 18px/1.3 var(--sans);color:var(--ink-3)}
+.legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 22px;font:500 18px/1.2 var(--sans);color:var(--ink-2);white-space:nowrap}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px}
+.legend i.dash{height:0;border-top:2px dashed var(--ink-2);background:none;border-radius:0}
+.legend i.sw{width:14px;height:14px;border-radius:3px}
+.legend i.bar{width:22px;height:9px;border-radius:3px}
+.sub2{display:grid;grid-template-columns:400px 1fr;gap:40px}
+.sub2.even{grid-template-columns:1fr 1fr}
+.chips{display:flex;gap:6px}
+.chip{font:500 15px/1 var(--mono);letter-spacing:.08em;padding:8px 12px;border-radius:6px;border:1px solid var(--hair-2);background:transparent;color:var(--ink-3);cursor:pointer}
+.chip.on{background:var(--panel-2);color:var(--ink);border-color:rgba(255,194,51,.55)}
+.eda-svg{display:block;overflow:visible;margin-top:10px}
+.lbl-s{font:500 17px var(--sans);fill:var(--ink-2)}
+.lbl-b{font:600 18px var(--sans);fill:var(--ink)}
+.lbl-m{font:500 15px var(--mono);fill:var(--ink-3);letter-spacing:.05em}
+.halo{paint-order:stroke;stroke:#0E1B30;stroke-width:5px;stroke-linejoin:round}
+svg tspan.b{font-weight:600;fill:var(--ink)}
+.brk-n{font:700 13px var(--sans);fill:#14110A}
+.pipe{display:flex;align-items:center;gap:10px;margin-top:14px;font:500 18px/1.2 var(--sans)}
+.pipe span{padding:9px 14px;border-radius:8px;background:var(--panel-2);border:1px solid var(--hair);color:var(--ink-2);white-space:nowrap}
+.pipe span b{color:var(--ink);font-weight:600}
+.pipe span.ok{background:rgba(43,196,191,.12);border-color:rgba(43,196,191,.45);color:var(--ink)}
+.pipe i{color:var(--amber);font-style:normal}
+.plan-item{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:center;padding:24px 0;border-top:1px solid var(--hair)}
+.plan-item:first-of-type{border-top:0}
+.plan-item .ck{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(43,196,191,.15);color:var(--cyan);font:700 17px/1 var(--sans);font-style:normal}
+.plan-item b{display:block;font:600 22px/1.3 var(--sans);color:var(--ink)}
+.gauges{display:flex;gap:16px;margin-top:12px}
+.gauge{flex:1}
+.gauge svg{display:block;width:100%;height:auto;overflow:visible}
+.gauge .trk{fill:none;stroke:var(--cyan-dim);stroke-width:12;stroke-linecap:round}
+.gauge .arc{fill:none;stroke:var(--cyan);stroke-width:12;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.4s var(--ease) .5s}
+[data-step].on .gauge .arc{stroke-dashoffset:var(--off)}
+.gauge-v{font:600 32px var(--sans);fill:var(--ink)}
+.gauge-l{margin-top:6px;font:500 18px/1.3 var(--sans);color:var(--ink-2);text-align:center}
+.gauge-l b{color:var(--ink);font-weight:600}
+
+
+/* ============================================================
+   SLIDES 9–14 — MODELLING
+   ============================================================ */
+.rules-k{margin-top:6px;font:500 14px/1 var(--mono);letter-spacing:.14em;color:var(--amber)}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+.rule{padding:13px 16px;border-radius:10px;background:var(--panel-2);border:1px solid var(--hair)}
+.rule b{display:flex;align-items:center;gap:10px;font:600 20px/1.2 var(--sans);color:var(--ink)}
+.rule b i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,194,51,.14);color:var(--amber);font:700 14px/1 var(--mono);font-style:normal}
+.rule span{display:block;margin-top:6px;padding-left:36px;font:400 17px/1.3 var(--sans);color:var(--ink-2)}
+.mini-rows{margin-top:12px;display:grid;gap:8px}
+.mini-row{display:flex;justify-content:space-between;gap:10px;font:500 19px/1.25 var(--sans);color:var(--ink-2)}
+.mini-row b{font:600 19px var(--mono);color:var(--ink)}
+.mini-row.win{color:var(--ink)}
+.mini-row.win b{color:var(--cyan)}
+
+.status{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:6px;font:600 14px/1 var(--mono);letter-spacing:.06em;white-space:nowrap;border:1px solid}
+.status.fail{color:#F2958F;border-color:rgba(229,83,75,.55);background:rgba(229,83,75,.1)}
+.status.nb{color:var(--ink-2);border-color:var(--hair-2);background:rgba(159,176,200,.06)}
+.status.fin{color:#14110A;background:var(--amber);border-color:var(--amber)}
+.status.mem{color:var(--cyan);border-color:rgba(43,196,191,.55);background:rgba(43,196,191,.08)}
+.status.bench{color:var(--ink-3);border-color:var(--hair-2);border-style:dashed}
+
+.rej-grid{left:120px;top:276px;width:1680px;height:714px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:24px}
+.rej{position:relative;padding:16px 20px 16px;display:flex;flex-direction:column;min-height:0}
+.rej-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rej-name{font:600 23px/1.25 var(--sans)}
+.rej svg{display:block;overflow:visible;margin-top:18px}
+.rej-why{margin-top:auto;font:400 19px/1.35 var(--sans);color:var(--ink-2)}
+.rej-why b{color:var(--ink);font-weight:600}
+
+.mboard{left:120px;top:276px;width:900px;height:714px;padding:14px 22px;border-radius:14px;background:rgba(5,9,17,.86);border:1px solid var(--hair-2);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.mb-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.mb-head .t{display:flex;align-items:center;gap:10px;font:700 21px/1 var(--cond);letter-spacing:.12em;color:var(--amber)}
+.mb-head .t svg{width:20px;height:20px}
+.mb-head .r{font:500 14px/1 var(--mono);letter-spacing:.06em;color:var(--ink-3)}
+.mb-cols,.mb-row{display:grid;grid-template-columns:290px 1fr 110px 180px;gap:14px;align-items:center}
+.mb-cols{padding:12px 8px 8px;font:500 13px/1 var(--mono);letter-spacing:.1em;color:var(--ink-3)}
+.mb-cols span:nth-child(3){text-align:right}
+.mb-rows{position:relative}
+.mb-row{height:52px;padding:0 8px;border-top:1px solid rgba(159,176,200,.07);font:500 18px/1 var(--sans);color:var(--ink-2);opacity:0;transform:translateX(-10px);transition:opacity .45s var(--ease),transform .55s var(--ease)}
+.mb-row.in{opacity:1;transform:none}
+.mb-row.grp.in{opacity:.7}
+.mb-row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-row.final{background:rgba(255,194,51,.08);border-radius:8px;border-top-color:transparent;color:var(--ink);font-weight:600}
+.mb-row.mem{color:var(--ink)}
+.mb-row .bar{position:relative;height:14px}
+.mb-row .bar i{position:absolute;left:0;top:0;height:14px;border-radius:0 4px 4px 0;transform-origin:left center;transform:scaleX(0);transition:transform .9s var(--ease) .15s}
+.mb-row.in .bar i{transform:scaleX(1)}
+.mb-row .bar em{position:absolute;top:-2px;font:600 17px/1 var(--mono);font-style:normal;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .4s .8s}
+.mb-row.in .bar em{opacity:1}
+.mb-row .cov{font:600 17px/1 var(--mono);color:var(--ink);text-align:right}
+.mb-row .cov.bad{color:#F2958F}
+.mb-naive{position:absolute;top:-4px;bottom:-4px;border-left:1.5px dashed rgba(234,240,248,.5);pointer-events:none}
+.whyc{left:1050px;top:276px;width:750px;height:714px;padding:18px 22px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.tile{padding:12px 14px;border-radius:10px;background:var(--panel-2);border:1px solid var(--hair)}
+.tile .ev-k{font-size:13px}
+.tile .ev-big{margin-top:8px;font-size:34px}
+.tile .ev-lbl{font-size:18px}
+.tile .ev-tag{font-size:13px}
+
+/* ============================================================
+   SLIDES 16–20 — FINAL FORECASTS, CAPACITY, COVID COST, TAKEAWAYS
+   ============================================================ */
+.fb-cols,.fb-row{display:grid;grid-template-columns:220px 170px 1fr;gap:14px;align-items:center}
+.fb-cols{padding:12px 8px 8px;font:500 13px/1 var(--mono);letter-spacing:.1em;color:var(--ink-3)}
+.fb-rows{position:relative}
+.fb-row{height:58px;padding:0 8px;border-top:1px solid rgba(159,176,200,.07);font:500 19px/1 var(--sans);color:var(--ink-2);opacity:0;transform:translateX(-10px);transition:opacity .45s var(--ease),transform .55s var(--ease)}
+.fb-row.in{opacity:1;transform:none}
+.fb-row.top{margin-top:12px;border-top-color:var(--hair-2)}
+.fb-row.tot{color:var(--ink);font-weight:600}
+.fb-row .g{font:700 22px/1 var(--cond);letter-spacing:.12em;color:var(--amber)}
+.fb-row .herr{font:500 15px/1 var(--mono);letter-spacing:.02em;color:var(--ink-3);white-space:nowrap}
+.fb-row .herr.bad{color:#F2958F}
+.fb-row .seg{display:flex;align-items:center;gap:10px}
+.fb-row .seg i{width:12px;height:12px;border-radius:3px}
+.fb-row .num{font:500 19px/1 var(--mono);text-align:right}
+.fb-row.tot .num{font-weight:700}
+.fb-row .chg{position:relative;height:22px}
+.fb-row .chg .z{position:absolute;top:-18px;bottom:-18px;border-left:1px solid rgba(234,240,248,.3)}
+.fb-row .chg b{position:absolute;top:4px;height:14px;transform:scaleX(0);transition:transform .8s var(--ease) .2s}
+.fb-row.in .chg b{transform:scaleX(1)}
+.fb-row .chg em{position:absolute;top:3px;font:600 18px/1 var(--mono);font-style:normal;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .4s .75s}
+.fb-row.in .chg em{opacity:1}
+.fb-foot{position:absolute;left:30px;right:30px;bottom:18px;font:500 15px/1.3 var(--mono);letter-spacing:.03em;color:var(--ink-3)}
+
+.ins-grid{left:120px;top:276px;width:1680px;height:600px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:24px}
+.ins{padding:22px 26px 24px;display:flex;flex-direction:column}
+.ins-big{margin-top:auto;font:600 56px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap}
+.ins-big small{font:500 24px var(--sans);color:var(--ink-2);margin-left:8px;letter-spacing:0}
+.ins-h{margin-top:16px;font:600 25px/1.25 var(--sans);color:var(--ink)}
+.ins-s{margin-top:8px;min-height:52px;font:400 19px/1.35 var(--sans);color:var(--ink-2)}
+.live{left:120px;top:900px;width:1680px;display:flex;align-items:center;gap:16px;padding:18px 24px;border-radius:12px;border:1px dashed rgba(255,194,51,.5);background:rgba(255,194,51,.05);font:500 21px/1.3 var(--sans);color:var(--ink-2)}
+.live svg{flex:none;width:26px;height:26px;color:var(--amber)}
+.live b{color:var(--ink);font-weight:600}
+.live code{margin-left:auto;flex:none;font:500 17px/1 var(--mono);letter-spacing:.06em;color:var(--amber)}
+.ins-grid.two{grid-template-columns:repeat(2,1fr)}
+.vbars{margin-top:10px;display:grid;gap:10px}
+.vbars-k{margin-top:16px;font:500 18px/1.2 var(--sans);color:var(--ink-2)}
+.vbar{display:grid;grid-template-columns:1fr 50px;column-gap:10px;row-gap:5px;font:500 18px/1.2 var(--sans);color:var(--ink-2)}
+.vbar b{font:600 18px var(--mono);color:var(--ink);text-align:right}
+.vbar i{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--grey)}
+/* rejected ideas (ranked rows) and the hypothesis scorecard */
+.rj{left:120px;top:276px;width:1680px;height:714px;padding:14px 26px}
+.rj-cols,.rj-row{display:grid;grid-template-columns:360px 520px 210px 1fr;gap:20px;align-items:center}
+.rj-cols{padding:12px 8px 10px;font:500 13px/1 var(--mono);letter-spacing:.1em;color:var(--ink-3)}
+.rj-rows{position:relative}
+.rj-row{height:96px;padding:0 8px;border-top:1px solid rgba(159,176,200,.09);opacity:0;transform:translateX(-10px);transition:opacity .45s var(--ease),transform .55s var(--ease)}
+.rj-row.in{opacity:1;transform:none}
+.rj-row .n{font:600 24px/1.2 var(--sans);color:var(--ink)}
+.rj-row .bar{position:relative;height:16px}
+.rj-row .bar i{position:absolute;left:0;top:0;height:16px;border-radius:0 4px 4px 0;transform-origin:left center;transform:scaleX(0);transition:transform .9s var(--ease) .15s}
+.rj-row.in .bar i{transform:scaleX(1)}
+.rj-row .bar em{position:absolute;top:-2px;font:600 19px/1 var(--mono);font-style:normal;color:var(--ink);opacity:0;transition:opacity .4s .8s}
+.rj-row.in .bar em{opacity:1}
+.rj-row .why{font:400 20px/1.3 var(--sans);color:var(--ink-2)}
+.rj-ref{position:absolute;top:-4px;bottom:0;border-left:1.5px dashed rgba(234,240,248,.5);pointer-events:none}
+.rj-ref span{position:absolute;bottom:-26px;font:500 13px/1 var(--mono);font-style:normal;letter-spacing:.08em;color:var(--ink-3);white-space:nowrap}
+.rj-ref.l span{right:8px}
+.rj-ref.r span{left:8px}
+.sc-cols,.sc-row{display:grid;grid-template-columns:520px 190px 1fr;gap:24px;align-items:center}
+.sc-cols{padding:12px 8px 10px;font:500 13px/1 var(--mono);letter-spacing:.1em;color:var(--ink-3)}
+.sc-row{height:80px;padding:0 8px;border-top:1px solid rgba(159,176,200,.09)}
+.sc-row .n{font:600 24px/1.2 var(--sans);color:var(--ink)}
+.sc-row .why{font:400 21px/1.3 var(--sans);color:var(--ink-2)}
+.sc-foot{padding:16px 8px 0;border-top:1px solid var(--hair-2);font:500 21px/1.3 var(--sans);color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.fb-row,.fb-row .chg b,.fb-row .chg em,.rj-row,.rj-row .bar i,.rj-row .bar em{transition:none!important}}
+
+/* reduced motion: show end states */
+@media (prefers-reduced-motion: reduce){
+  .rise,.srise,.fade,[data-step]{animation:none!important;opacity:1!important;transform:none!important}
+  .sweep,.blip,.rw-light,.hint.show,.eyebrow .dot{animation:none!important}
+  .mb-row,.mb-row .bar i,.mb-row .bar em,.gauge .arc{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg-grid"></div>
+
+  <!-- ===== persistent chrome ===== -->
+  <header class="chrome-top">
+    <div class="sign">
+      <span class="sign-y"><svg viewBox="0 0 24 24"><use href="#i-plane"/></svg>DEL</span>
+      <span class="sign-b">IGI AIRPORT · TRAFFIC FORECAST</span>
+    </div>
+    <div class="chrome-right">
+      <span class="coords">VIDP · 28.56°N 77.10°E</span>
+      <span class="steps" id="steps"></span>
+      <span class="counter" id="counter"></span>
+    </div>
+  </header>
+
+  <main id="slides">
+
+    <!-- =====================================================
+         SLIDE 1 — INTRO
+         ===================================================== -->
+    <section class="slide" data-id="intro">
+      <div class="radar fade" style="--d:.2s">
+        <div class="sweep"></div>
+        <i class="blip" style="left:31%;top:40%;animation-delay:-1.6s"></i>
+        <i class="blip" style="left:66%;top:30%;animation-delay:-7.1s"></i>
+        <i class="blip" style="left:22%;top:63%;animation-delay:-3.3s"></i>
+        <i class="blip" style="left:58%;top:71%;animation-delay:-5.2s"></i>
+      </div>
+
+      <div class="abs s1-left">
+        <div class="eyebrow rise" style="--d:.1s"><i class="dot"></i>Time-series forecasting project &nbsp;·&nbsp; December 2026</div>
+        <div class="flaps" data-flap="FORECASTING" style="margin-top:26px"></div>
+        <div class="flaps amber" data-flap="IGI AIRPORT" style="margin-top:14px"></div>
+        <p class="s1-sub rise" style="--d:1.5s">How many <em>passengers</em>, <em>flights</em> and tonnes of <em>cargo</em> will Delhi's Indira Gandhi International Airport handle next?</p>
+      </div>
+
+      <div class="abs board rise" style="--d:.5s">
+        <div class="board-head">
+          <div class="board-title"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-plane"/></svg>DEPARTURES</div>
+          <div class="board-clock">PROJECT ROUTE · DEL</div>
+        </div>
+        <div class="board-cols"><span>FLIGHT</span><span>DESTINATION</span><span>STATUS</span></div>
+        <div class="board-rows">
+          <div class="board-row now"><span class="flt" data-text="IG 01"></span><span data-text="THE DATA"></span><span class="st"><i></i><span data-text="BOARDING"></span></span></div>
+          <div class="board-row"><span class="flt" data-text="IG 02"></span><span data-text="PATTERNS & SHOCKS"></span><span class="st"><span data-text="SCHEDULED"></span></span></div>
+          <div class="board-row"><span class="flt" data-text="IG 03"></span><span data-text="MODELS & BACKTESTS"></span><span class="st"><span data-text="SCHEDULED"></span></span></div>
+          <div class="board-row"><span class="flt" data-text="IG 04"></span><span data-text="FORECAST TO 2027"></span><span class="st"><span data-text="SCHEDULED"></span></span></div>
+        </div>
+        <div class="board-foot">Flight <b>IG 01 · The data</b> is now boarding at gate 02 →</div>
+      </div>
+
+      <div class="abs flight">
+        <svg id="flightSvg" viewBox="0 0 1680 290" aria-hidden="true"></svg>
+      </div>
+
+
+      <div class="abs s1-src fade" style="--d:2.6s">Source: Airports Authority of India, Traffic News (Annexures II–IV), row “Delhi (DIAL)”.</div>
+    </section>
+
+    <!-- =====================================================
+         THE QUESTIONS (objective)
+         ===================================================== -->
+    <section class="slide" data-id="obj">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>CHECK-IN</b><span>THE QUESTIONS</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Three questions, <em>one airport</em></h1>
+      </div>
+
+      <div class="abs ins-grid" style="grid-template-rows:1fr;height:500px">
+        <div class="panel ins rise" style="--d:.3s"><div class="ev-k">01 · NEXT YEAR</div><div class="ins-big">To Dec 2027</div>
+          <div class="ins-h">How much traffic comes next?</div><div class="ins-s">Monthly passengers, flights and freight, each with a range</div></div>
+        <div class="panel ins rise" style="--d:.45s"><div class="ev-k">02 · CAPACITY</div><div class="ins-big">100M · 2,000</div>
+          <div class="ins-h">When does the airport fill up?</div><div class="ins-s">About 100M passengers a year in the terminals, 2,000 flights a day on the runways</div></div>
+        <div class="panel ins rise" style="--d:.6s"><div class="ev-k">03 · COVID</div><div class="ins-big">2020–22</div>
+          <div class="ins-h">What did COVID cost?</div><div class="ins-s">Passengers lost against a no-COVID path</div></div>
+      </div>
+
+      <div class="abs manifest-foot rise" style="--d:.9s;top:812px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span><b>How:</b> every model faces the same backtest, the rules are fixed before the results, and the winner is scored once on a held-out year</span>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 2 — THE DATA: what we collected and why
+         ===================================================== -->
+    <section class="slide" data-id="data">
+      <div class="abs s2-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 02</b><span>THE DATA</span></span></div>
+        <h1 class="s2-title rise" style="--d:.15s">What we collected, and <em>why</em></h1>
+      </div>
+
+      <div class="abs src-grid">
+        <div class="src target rise" style="--d:.35s">
+          <div class="src-top"><div class="src-ico"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-plane"/></svg></div><div class="src-qty"><b>354 PDFs</b>9 series × 130 months</div></div>
+          <div class="src-name">AAI Traffic News <span class="tag">TARGET</span></div>
+          <div class="src-why">Passengers, flights, freight</div>
+        </div>
+        <div class="src rise" style="--d:.45s">
+          <div class="src-top"><div class="src-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7.5h12M6 11.5h15M3 15.5h13M7 19.5h10"/></svg></div><div class="src-qty"><b>187,319</b>half-hourly reports</div></div>
+          <div class="src-name">METAR visibility at the airport</div>
+          <div class="src-why">Winter fog hours</div>
+        </div>
+        <div class="src rise" style="--d:.55s">
+          <div class="src-top"><div class="src-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14.2V5a2 2 0 1 1 4 0v9.2a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/></svg></div><div class="src-qty"><b>3,990</b>days</div></div>
+          <div class="src-name">Open-Meteo weather (ERA5)</div>
+          <div class="src-why">Daily heat, rain and humidity</div>
+        </div>
+        <div class="src rise" style="--d:.65s">
+          <div class="src-top"><div class="src-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg></div><div class="src-qty"><b>214</b>holidays, 2016–27</div></div>
+          <div class="src-name">Indian holiday calendar</div>
+          <div class="src-why">Festivals that move dates</div>
+        </div>
+        <div class="src rise" style="--d:.75s">
+          <div class="src-top"><div class="src-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h14"/><path d="M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><rect x="7.5" y="6" width="5" height="4" rx=".6"/></svg></div><div class="src-qty"><b>4 series</b>monthly</div></div>
+          <div class="src-name">FRED economic series</div>
+          <div class="src-why">Fuel, oil, rupee, prices</div>
+        </div>
+        <div class="src rise" style="--d:.85s">
+          <div class="src-top"><div class="src-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2.5 4.5 14h7l-1 7.5L19 10h-7z"/></svg></div><div class="src-qty"><b>12 events</b>2 sources each</div></div>
+          <div class="src-name">Event calendar + COVID orders</div>
+          <div class="src-why">One-off shocks, dated</div>
+        </div>
+      </div>
+
+      <div class="abs manifest-foot rise" style="--d:1.05s">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span>One table: <b>130 months</b>, Jan 2016 – Oct 2026 · <b>no gaps</b> · matches 7 published figures to within <b>0.19%</b></span>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 3 — PROOF IT IS A TIME SERIES
+         ===================================================== -->
+    <section class="slide" data-id="ts" data-steps="1">
+      <div class="abs s2-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 03</b><span>ORDER MATTERS</span></span></div>
+        <h1 class="s2-title rise" style="--d:.15s">Proof it's a <em>time series</em></h1>
+      </div>
+
+      <div class="abs panel chart rise" style="--d:.3s">
+        <div class="chart-head">
+          <div class="chart-title">Monthly passengers at IGI, millions<span>Domestic + international · Jan 2016 – Oct 2026</span></div>
+          <div class="chart-ok"><i></i><span>130 of 130 months · no gaps · no duplicates</span></div>
+        </div>
+        <svg id="lineSvg" viewBox="0 0 1640 298" role="img" aria-label="Line chart of monthly total passengers at IGI from January 2016 to October 2026, showing steady growth, a collapse in April 2020, recovery by 2023 and a record of 7.30 million in November 2025."></svg>
+      </div>
+
+      <div class="abs proofs" data-step="1">
+        <div class="panel proof srise" style="--d:0s">
+          <div class="proof-k">SHUFFLE TEST</div>
+          <div class="proof-h">Order matters</div>
+          <svg class="scat" id="scatSvg" viewBox="0 0 500 170" aria-label="Scatter of this month versus last month, log passengers per day, post-COVID. In real order the points line up (r = 0.82); shuffled they scatter (r = 0.08)."></svg>
+          <div class="proof-c">Best of 10,000 shuffles: r = 0.47</div>
+        </div>
+        <div class="panel proof srise" style="--d:.15s">
+          <div class="proof-k">STATISTICAL TESTS</div>
+          <div class="proof-h">Tests agree</div>
+          <div class="big" style="font-size:76px;margin-top:34px"><span data-count="100" data-dec="0">100</span><small>of 108 tests</small></div>
+          <div class="proof-c">Memory 72 / 72 · Trend 17 / 18 · Seasonality 11 / 18</div>
+        </div>
+        <div class="panel proof srise" style="--d:.3s">
+          <div class="proof-k">FORECAST TEST</div>
+          <div class="proof-h">Better forecasts</div>
+          <div class="big"><span data-count="34" data-dec="0">34</span>–<span data-count="73" data-dec="0">73</span>%<small>less error</small></div>
+          <div class="bars">
+            <div class="bar-row"><span>Ignore order (average)</span><span class="n">100</span><div class="track grey"><div class="fill grey" data-w="100"></div></div></div>
+            <div class="bar-row"><span>Use last month / last year</span><span class="n">27–66</span><div class="track"><div class="fill range" data-w="66"></div><div class="fill" data-w="27"></div></div></div>
+          </div>
+          <div class="proof-c">1-month-ahead error, all 9 series</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 3 — GROWTH & SEASONS  (EDA finding 4 + growth)
+         ===================================================== -->
+    <section class="slide" data-id="s3" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 04</b><span>GROWTH &amp; SEASONS</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Steady growth, and <em>stronger seasons</em> since COVID</h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="sub2">
+          <div>
+            <div class="ch-title">Passengers per year, millions<span>Calendar years · grey = COVID</span></div>
+            <svg class="eda-svg" id="s3a" viewBox="0 0 400 588" width="400" height="588"></svg>
+          </div>
+          <div>
+            <div class="ch-head">
+              <div class="ch-title">Each month vs its trend<span>100 = trend · brackets: peak-to-trough swing</span></div>
+              <div class="chips no-advance" id="s3chips"><button class="chip on" data-seg="domestic" tabindex="-1">DOMESTIC</button><button class="chip" data-seg="international" tabindex="-1">INTERNATIONAL</button></div>
+            </div>
+            <div class="legend" style="justify-content:flex-start;margin-top:10px"><span><i id="s3key"></i>Post-COVID, 2022–26</span><span><i class="dash"></i>Pre-COVID, 2016–19</span></div>
+            <svg class="eda-svg" id="s3b" viewBox="0 0 706 540" width="706" height="540"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">SEASONAL STRENGTH</div><div class="ev-big">0.39 → 0.63</div>
+          <div class="ev-lbl">Seasons explain more of domestic traffic after COVID than before</div><div class="ev-tag">Scale: 0 = none, 1 = all</div></div>
+        <div class="ev-model srise" style="--d:.25s"><b>FOR THE MODEL →</b>Train on post-COVID data, or let the seasonal pattern change over time.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 4 — COVID BREAK  (EDA findings 6, 7, 8)
+         ===================================================== -->
+    <section class="slide" data-id="s4" data-steps="2">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 05</b><span>THE COVID BREAK</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">COVID was a <em>break</em>, not a dip</h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-head">
+          <div class="ch-title">Monthly passengers vs the pre-COVID path, millions<span>Path = same month of 2019, grown at the 2016–19 rate (7.2% a year)</span></div>
+          <div class="legend"><span><i style="background:#2BC4BF"></i>Actual</span><span><i class="dash"></i>No-COVID path</span><span><i class="sw" style="background:rgba(229,83,75,.45)"></i>Lost passengers</span></div>
+        </div>
+        <svg class="eda-svg" id="s4c" viewBox="0 0 1146 600" width="1146" height="600"></svg>
+      </div>
+
+      <div class="abs panel evid few" data-step="2">
+        <div class="ev srise" style="--d:0s" title="Chow test"><div class="ev-k">A REAL BREAK</div><div class="ev-big">p &lt; 0.001</div>
+          <div class="ev-lbl">Break at March 2020 in every passenger series</div></div>
+        <div class="ev srise" style="--d:.12s" title="Bai–Perron break search"><div class="ev-k">ONE TREND SINCE</div><div class="ev-big">Nov 2021</div>
+          <div class="ev-lbl">No break after this date: one steady trend to today</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>FOR THE MODEL →</b>Add COVID dummies or train on post-COVID data. One trend line through 2020 would be wrong.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 5 — 2025 STALL  (EDA findings 2, 10)
+         ===================================================== -->
+    <section class="slide" data-id="s5" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 06</b><span>THE 2025 STALL</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">2025 stalled on <em>supply shocks</em>, not weak demand</h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-head">
+          <div class="ch-title">Passenger growth vs the same month a year earlier, %<span>Apr 2023 – Oct 2026 · verified events below, 2 sources each</span></div>
+          <div class="legend"><span><i style="background:#2AA8C4"></i>Domestic</span><span><i style="background:#E07A3C"></i>International</span><span><i class="bar" style="background:#A7B6CC"></i>Event</span></div>
+        </div>
+        <svg class="eda-svg" id="s5c" viewBox="0 0 1146 596" width="1146" height="596"></svg>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">THE STALL</div><div class="ev-big">−0.7%</div>
+          <div class="ev-lbl">Passenger growth in FY2025-26</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">THE REBOUND</div><div class="ev-big">+5.0%</div>
+          <div class="ev-lbl">Apr–Sep 2026, after the runway and T2 reopened</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>FOR THE MODEL →</b>Event dummies (5 pulses, 2 steps), not a permanently lower trend.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 6 — PASSENGERS PER FLIGHT  (EDA finding 3 + capacity)
+         ===================================================== -->
+    <section class="slide" data-id="s6" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 07</b><span>PASSENGERS PER FLIGHT</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Passengers are growing <em>faster than flights</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-head">
+          <div class="ch-title">Passengers per flight, rolling 12 months<span>Passengers ÷ aircraft movements: a proxy for aircraft size × how full they are</span></div>
+          <div class="legend"><span><i style="background:#2AA8C4"></i>Domestic</span><span><i style="background:#E07A3C"></i>International</span></div>
+        </div>
+        <svg class="eda-svg" id="s6c" viewBox="0 0 1146 600" width="1146" height="600"></svg>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">GROWTH A YEAR, 2019–25</div><div class="ev-big">2.2% <small>vs</small> 0.6%</div>
+          <div class="ev-lbl">Passengers vs flights</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">CAPACITY USED, LAST 12 MONTHS</div>
+          <div class="gauges">
+            <div class="gauge"><svg viewBox="0 0 180 100"><path class="trk" d="M18 92 A72 72 0 0 1 162 92"/><path class="arc" style="--len:226.2;--off:43" d="M18 92 A72 72 0 0 1 162 92"/><text class="gauge-v" x="90" y="88" text-anchor="middle">81%</text></svg><div class="gauge-l"><b>Passengers</b><br>80.6M of ~100M a year</div></div>
+            <div class="gauge"><svg viewBox="0 0 180 100"><path class="trk" d="M18 92 A72 72 0 0 1 162 92"/><path class="arc" style="--len:226.2;--off:74.6" d="M18 92 A72 72 0 0 1 162 92"/><text class="gauge-v" x="90" y="88" text-anchor="middle">67%</text></svg><div class="gauge-l"><b>Flights</b><br>1,342 of ~2,000 a day</div></div>
+          </div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>FOR THE MODEL →</b>Forecast passengers and flights separately: terminal and runway demand diverge.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 7 — OUTSIDE DRIVERS  (EDA finding 9)
+         ===================================================== -->
+    <section class="slide" data-id="s7" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 08</b><span>OUTSIDE DRIVERS</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Outside factors matter <em>less than expected</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="sub2 even">
+          <div>
+            <div class="ch-title">Diwali moves travel into the next month<span>Domestic passengers, Nov vs Oct, % · one dot per year</span></div>
+            <svg class="eda-svg" id="s7a" viewBox="0 0 553 580" width="553" height="580"></svg>
+          </div>
+          <div>
+            <div class="ch-title">More fog, slightly fewer flights<span>Domestic flights vs expected, % · each dot is a Dec or Jan</span></div>
+            <svg class="eda-svg" id="s7b" viewBox="0 0 553 580" width="553" height="580"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s" title="Spearman ρ = −0.54 · p = 0.02"><div class="ev-k">FOG</div><div class="ev-big">−0.3%</div>
+          <div class="ev-lbl">domestic flights per 100 extra fog hours: real, but small</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">ALL DRIVERS TOGETHER</div><div class="ev-big">3–8%</div>
+          <div class="ev-lbl">of the leftover variation explained</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>FOR THE MODEL →</b>Keep the feature set small: Diwali month and fog as candidates. Trend and season carry the signal.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 8 — MODEL BRIEF  (EDA finding 5 + modelling plan)
+         ===================================================== -->
+    <section class="slide" data-id="s8" data-steps="2">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 09</b><span>MODEL BRIEFING</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">What this means for the <em>model</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-title">From raw series to a stationary one<span>Log total passengers per day, post-COVID (Apr 2022 – Oct 2026)</span></div>
+        <div class="pipe"><span>Passengers per day</span><i>→</i><span><b>log</b> · steadies variance</span><i>→</i><span><b>Δ12</b> · removes season</span><i>→</i><span><b>Δ1</b> · removes trend</span><i>→</i><span class="ok"><b>Stationary ✓</b></span></div>
+        <div class="sub2 even" style="margin-top:26px">
+          <div>
+            <div class="ch-title">After Δ12 only<span>Autocorrelation by lag (months)</span></div>
+            <svg class="eda-svg" id="s8a" viewBox="0 0 553 430" width="553" height="430"></svg>
+          </div>
+          <div data-step="1">
+            <div class="ch-title">After Δ12 and Δ1<span>Autocorrelation by lag (months)</span></div>
+            <svg class="eda-svg" id="s8b" viewBox="0 0 553 430" width="553" height="430"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="abs panel evid" data-step="2">
+        <div class="ev-k" style="padding-top:18px;padding-bottom:6px">MODEL FLIGHT PLAN</div>
+        <div class="plan-item srise" style="--d:0s"><i class="ck">✓</i><b>Model log passengers per day</b></div>
+        <div class="plan-item srise" style="--d:.08s"><i class="ck">✓</i><b>Difference twice (d = 1, D = 1), then a simple SARIMA baseline</b></div>
+        <div class="plan-item srise" style="--d:.16s"><i class="ck">✓</i><b>Test post-COVID data only against all years</b></div>
+        <div class="plan-item srise" style="--d:.24s"><i class="ck">✓</i><b>Try event dummies for the 2025 shocks</b></div>
+        <div class="plan-item srise" style="--d:.32s"><i class="ck">✓</i><b>Challengers: ETS, Prophet, LightGBM</b></div>
+      </div>
+    </section>
+    <!-- =====================================================
+         SLIDE 9 — THE TEST  (evaluation design, selection rules)
+         ===================================================== -->
+    <section class="slide" data-id="m1" data-steps="2">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 10</b><span>THE TEST</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Rules first, <em>results second</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-title">Rolling-origin backtest<span>One row per start month: train on everything before it, then forecast 1–12 months ahead</span></div>
+        <div class="legend" style="justify-content:flex-start;margin-top:10px"><span><i class="bar" style="background:rgba(159,176,200,.32)"></i>Training data</span><span><i class="bar" style="background:#2BC4BF"></i>Forecasts scored in the CV</span><span><i class="bar" style="background:#FFC233"></i>Holdout forecast, scored once</span></div>
+        <svg class="eda-svg" id="m1c" viewBox="0 0 1146 430" width="1146" height="430"></svg>
+        <div data-step="1">
+          <div class="rules-k">SELECTION RULES · WRITTEN DOWN BEFORE ANY RESULT</div>
+          <div class="rules">
+            <div class="rule"><b><i>1</i>Rank by average error</b></div>
+            <div class="rule"><b><i>2</i>Beat seasonal naive</b></div>
+            <div class="rule"><b><i>3</i>Ties go to the simpler</b></div>
+            <div class="rule"><b><i>4</i>Check errors and ranges</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="abs panel evid few" data-step="2">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">SAME TEST FOR EVERY MODEL</div><div class="ev-big">972 <small>forecasts each</small></div>
+          <div class="ev-lbl">19 start months × up to 12 months ahead × 6 series</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">ONE YARDSTICK</div><div class="ev-big">MASE &lt; 1</div>
+          <div class="ev-lbl">MASE = the model's error ÷ the error of “same month last year”. Below 1 beats it.</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>WHY IT MATTERS →</b>No model was judged on data it was tuned on. The final choice was frozen before the holdout was scored.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 10 — BASELINES
+         ===================================================== -->
+    <section class="slide" data-id="m2" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 11</b><span>BASELINES</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Simple models <em>set the bar</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-title">Forecast error by months ahead, lower is better<span>MASE: below 1 beats “same month last year” · averaged over 19 start months and 6 series</span></div>
+        <svg class="eda-svg" id="m2c" viewBox="0 0 1146 540" width="1146" height="540"></svg>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">THE BAR</div><div class="ev-big">0.90 → 0.75</div>
+          <div class="ev-lbl">Average error: seasonal naive → SARIMA airline</div></div>
+        <div class="ev srise" style="--d:.12s" title="Diebold–Mariano test"><div class="ev-k">MORE HISTORY HELPS</div><div class="ev-big">p = 0.001</div>
+          <div class="ev-lbl">All years beat post-COVID only, 12 months ahead</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>VERDICT →</b>Every later model uses all years with COVID left blank. Bar to beat: 0.75.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 11 — MAIN MODEL (UC)
+         ===================================================== -->
+    <section class="slide" data-id="m3" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 12</b><span>MAIN MODEL</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">The main model: <em>unobserved components</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-title">How the model splits total passengers into parts<span>Trend level + seasonal pattern · fitted to Jan 2016 – Oct 2025</span></div>
+        <div class="legend" style="justify-content:flex-start;margin-top:10px"><span><i style="background:#2BC4BF"></i>Actual</span><span><i style="background:#EAF0F8"></i>Trend level (season removed)</span><span><i style="background:#2AA8C4"></i>Seasonal effect</span></div>
+        <svg class="eda-svg" id="m3c" viewBox="0 0 1146 560" width="1146" height="560"></svg>
+      </div>
+
+      <div class="abs panel evid" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">ACCURACY</div><div class="ev-big">0.71 <small>MASE</small></div>
+          <div class="ev-lbl">Best single model in the backtest</div>
+          <div class="vbars-k">Variants that did worse:</div>
+          <div class="vbars">
+            <div class="vbar"><span>+ events &amp; Diwali</span><b>0.78</b><i style="width:65%"></i></div>
+            <div class="vbar"><span>Stochastic slope</span><b>0.80</b><i style="width:67%"></i></div>
+            <div class="vbar"><span>Post-COVID data only</span><b>1.08</b><i style="width:90%"></i></div>
+          </div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">HONEST RANGES</div><div class="ev-big">82% / 94%</div>
+          <div class="ev-lbl">of outcomes inside the 80% / 95% ranges</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>VERDICT ✓ →</b>Main model and member of the final combination. No outside regressor earned a place.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 12 — REJECTED MODELS
+         ===================================================== -->
+    <section class="slide" data-id="m4" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 13</b><span>REJECTED</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Six ideas that <em>didn't make it</em></h1>
+      </div>
+
+      <div class="abs panel rj rise" style="--d:.3s">
+        <div class="rj-cols"><span>IDEA</span><span>BACKTEST ERROR (MASE) · LOWER IS BETTER</span><span>RESULT</span><span>WHY IT FAILED</span></div>
+        <div class="rj-rows" id="rjRows"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         HYPOTHESIS SCORECARD: what the EDA suggested vs what the backtests said
+         ===================================================== -->
+    <section class="slide" data-id="sc">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 14</b><span>HYPOTHESES</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">The EDA proposed, <em>the backtests decided</em></h1>
+      </div>
+
+      <div class="abs panel rj rise" style="--d:.3s">
+        <div class="sc-cols"><span>THE EDA SUGGESTED</span><span>VERDICT</span><span>WHAT THE BACKTESTS SAID</span></div>
+        <div class="sc-row rise" style="--d:0.45s"><span class="n">Train on post-COVID data only</span><span><span class="status fail">✕ REJECTED</span></span><span class="why">All years with COVID left blank won: error 0.71 against 1.08</span></div>
+        <div class="sc-row rise" style="--d:0.55s"><span class="n">Add COVID dummies</span><span><span class="status fail">✕ REJECTED</span></span><span class="why">Four dummies can't follow the collapse: lost to seasonal naive</span></div>
+        <div class="sc-row rise" style="--d:0.65s"><span class="n">Event dummies for the 2025 shocks</span><span><span class="status fail">✕ REJECTED</span></span><span class="why">No gain in the backtest (0.78 against 0.71), then about 20% too high</span></div>
+        <div class="sc-row rise" style="--d:0.75s"><span class="n">Diwali month and fog as features</span><span><span class="status fail">✕ REJECTED</span></span><span class="why">No outside regressor improved the forecasts</span></div>
+        <div class="sc-row rise" style="--d:0.85s"><span class="n">Let the seasonal pattern change</span><span><span class="status nb">= SMALL EFFECT</span></span><span class="why">Allowed to drift, but it barely moved: seasons are steady since 2016</span></div>
+        <div class="sc-row rise" style="--d:0.95s"><span class="n">Forecast passengers and flights separately</span><span><span class="status mem">✓ KEPT</span></span><span class="why">Six series modelled, then made to add up to the totals</span></div>
+        <div class="sc-row rise" style="--d:1.05s"><span class="n">Log passengers per day, differenced twice</span><span><span class="status mem">✓ KEPT</span></span><span class="why">The airline SARIMA built this way is in the final model</span></div>
+        <div class="sc-foot rise" style="--d:1.3s">Four ideas rejected, one made little difference, two kept. Testing the hypotheses is what the backtest is for.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 13 — LEADERBOARD + COMBINATION
+         ===================================================== -->
+    <section class="slide" data-id="m5" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 15</b><span>LEADERBOARD</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Three models, <em>one combined forecast</em></h1>
+      </div>
+
+      <div class="abs mboard rise" style="--d:.3s">
+        <div class="mb-head"><div class="t"><svg viewBox="0 0 24 24" fill="#FFC233"><use href="#i-plane" width="24" height="24"/></svg>MODEL DEPARTURES</div><div class="r">DASHED LINE = SEASONAL NAIVE</div></div>
+        <div class="mb-cols"><span>MODEL</span><span>ERROR · LOWER IS BETTER</span><span>IN 80% RANGE</span><span>STATUS</span></div>
+        <div class="mb-rows" id="mbRows"></div>
+      </div>
+
+      <div class="abs panel whyc" data-step="1">
+        <div class="ch-title">Why combine: the members win at different horizons<span>Error by months ahead · below 1 beats “same month last year”</span></div>
+        <svg class="eda-svg" id="m5c" viewBox="0 0 706 372" width="706" height="372"></svg>
+        <div class="tiles" style="grid-template-columns:repeat(2,1fr)">
+          <div class="tile srise" style="--d:.5s" title="Diebold–Mariano test"><div class="ev-k">NO CLEAR WINNER</div><div class="ev-big">p &gt; 0.05</div><div class="ev-lbl">No member is clearly better</div></div>
+          <div class="tile srise" style="--d:.6s"><div class="ev-k">FINAL MODEL</div><div class="ev-big">0.69</div><div class="ev-lbl">with parts adding up to the total</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 14 — HOLDOUT
+         ===================================================== -->
+    <section class="slide" data-id="m6" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 16</b><span>THE HOLDOUT</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">One year, scored once: <em>4.7% average error</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-title">Total passengers: the final model's forecast from Oct 2025 vs what happened, millions<span>Forecast made once, with data to Oct 2025</span></div>
+        <div class="legend" style="justify-content:flex-start;margin-top:10px"><span><i style="background:#2BC4BF"></i>Actual</span><span><i class="dash" style="border-color:#FFC233"></i>Final forecast</span><span><i class="sw" style="background:rgba(255,194,51,.34)"></i>80% range</span></div>
+        <svg class="eda-svg" id="m6c" viewBox="0 0 1146 560" width="1146" height="560"></svg>
+      </div>
+
+      <div class="abs panel evid" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">HOLDOUT ERROR, ALL 6 SERIES</div>
+          <svg class="eda-svg" id="m6b" viewBox="0 0 412 250" width="412" height="250"></svg></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">SIZE OF THE MISS</div><div class="ev-big">4.7% <small>a month</small></div>
+          <div class="ev-lbl">Average error of the final model, 6 series × 12 months</div><div class="ev-tag">Passengers alone: 5.0%, against 4.1% for seasonal naive</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>WHY THE CHOICE STANDS →</b>Airline and UC did better this year, but one start month is weak evidence next to 19. The model was frozen before this test, so it stays.</div>
+      </div>
+    </section>
+    <!-- =====================================================
+         SLIDE 16 — THE FORECAST
+         ===================================================== -->
+    <section class="slide" data-id="f1" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 17</b><span>THE FORECAST</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Next year is <em>flat</em>: domestic dips after Noida opened</h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-head">
+          <div class="ch-title">Monthly passengers, millions<span>Actual to Oct 2026 · final model's forecast to Dec 2027</span></div>
+          <div class="chips no-advance" id="f1chips"><button class="chip on" data-seg="total" tabindex="-1">TOTAL</button><button class="chip" data-seg="domestic" tabindex="-1">DOMESTIC</button><button class="chip" data-seg="international" tabindex="-1">INTERNATIONAL</button></div>
+        </div>
+        <div class="legend" style="justify-content:flex-start;margin-top:10px"><span><i style="background:#2BC4BF"></i>Actual</span><span><i class="dash" style="border-color:#FFC233"></i>Forecast</span><span><i class="sw" style="background:rgba(255,194,51,.34)"></i>80% range</span></div>
+        <svg class="eda-svg" id="f1c" viewBox="0 0 1146 560" width="1146" height="560"></svg>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">THE SPLIT</div><div class="ev-big">−2.6% <small>vs</small> +5.5%</div>
+          <div class="ev-lbl">Domestic vs international</div><div class="ev-tag">Domestic back to 3–6% growth from Jul 2027</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">HOW SURE</div><div class="ev-big">±5%</div>
+          <div class="ev-lbl">Typical error a year ahead: the model cannot tell −0.4% from +2%</div><div class="ev-tag">Holdout year: 4.7%</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>WHAT IT MEANS →</b>A pause, not a decline. The Noida effect rests on five months of data, so domestic is the number to watch.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 17 — FORECAST BOARD
+         ===================================================== -->
+    <section class="slide" data-id="f2" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 18</b><span>FORECAST BOARD</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">International up, domestic down, <em>in every measure</em></h1>
+      </div>
+
+      <div class="abs mboard rise" style="--d:.3s;width:1190px">
+        <div class="mb-head"><div class="t"><svg viewBox="0 0 24 24" fill="#FFC233"><use href="#i-plane" width="24" height="24"/></svg>NEXT 12 MONTHS · NOV 2026 – OCT 2027</div><div class="r">VS THE LAST 12 MONTHS</div></div>
+        <div class="fb-cols"><span>MEASURE</span><span>SERIES</span><span>CHANGE, NEXT 12 MONTHS VS THE LAST 12</span></div>
+        <div class="fb-rows" id="fbRows"></div>
+        <div class="fb-foot">Hover a row for the totals · freight is a secondary result: it failed the holdout year</div>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">INTERNATIONAL</div><div class="ev-big">+5 to +15%</div>
+          <div class="ev-lbl">Up in passengers, flights and freight</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">DOMESTIC</div><div class="ev-big">−2 to −5%</div>
+          <div class="ev-lbl">Down in all three</div><div class="ev-tag">Noida opened in Jun 2026</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>HOW FAR TO TRUST IT →</b>Passengers and flights were about 5% off on the holdout year. Freight was 10.5% off, worse than repeating last year: read it as a direction.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 18 — CAPACITY
+         ===================================================== -->
+    <section class="slide" data-id="f3" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 19</b><span>CAPACITY</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">The terminal fills <em>before the runway</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-title">Busiest month as % of capacity<span>Fiscal years (Apr–Mar) · 100% = 100M passengers a year, or 2,000 flights a day · cases = passenger growth a year</span></div>
+        <div class="ch-head" style="margin-top:10px;align-items:center">
+          <div class="legend" style="justify-content:flex-start"><span><i style="background:#2BC4BF"></i>Terminal (passengers)</span><span><i style="background:#9887EF"></i>Runway (flights)</span><span><i class="sw" style="background:rgba(43,196,191,.24)"></i>80% range</span></div>
+          <div class="chips no-advance" id="f3chips"><button class="chip" data-sc="Damped" tabindex="-1">LOW · FADES</button><button class="chip on" data-sc="Baseline" tabindex="-1">BASELINE · 4.4%</button><button class="chip" data-sc="Recovery" tabindex="-1">HIGH · 6.3%</button></div>
+        </div>
+        <svg class="eda-svg" id="f3c" viewBox="0 0 1146 540" width="1146" height="540"></svg>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">TERMINAL</div><div class="ev-big">FY2031-32</div>
+          <div class="ev-lbl">Busiest month reaches capacity in the Baseline: the cautious case, with the 2025 shocks left in the trend</div><div class="ev-tag">High case (shocks removed): FY2030-31 · low case: not by FY2034-35</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">RUNWAY</div><div class="ev-big">86% <small>in FY2034-35</small></div>
+          <div class="ev-lbl">Busiest month, Baseline: bigger planes carry the growth</div><div class="ev-tag">2,000 a day by FY2034-35 in only 15–34% of paths</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>FOR PLANNING →</b>Expand the terminal first, sized for the busiest month. How soon depends on growth: FY2030-31 in the high case, never if growth fades.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 19 — WHAT COVID COST
+         ===================================================== -->
+    <section class="slide" data-id="f4" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 20</b><span>WHAT COVID COST</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">COVID cost <em>92–109 million passengers</em></h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="sub2 even">
+          <div>
+            <div class="ch-title">Passengers lost, Mar 2020 – Mar 2022<span>Millions · four no-COVID models, fitted to 2016 – Feb 2020</span></div>
+            <svg class="eda-svg" id="f4a" viewBox="0 0 553 590" width="553" height="590"></svg>
+          </div>
+          <div>
+            <div class="ch-title">Underlying growth, % a year<span>Total passengers · shocks = the 2025–26 events</span></div>
+            <svg class="eda-svg" id="f4b" viewBox="0 0 553 590" width="553" height="590"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">IN YEARS</div><div class="ev-big">1.3–1.6 <small>years</small></div>
+          <div class="ev-lbl">of 2019 traffic, lost in two years</div><div class="ev-tag">Domestic 64–77M · international 27–30M</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">ROBUST</div><div class="ev-big">±3M</div>
+          <div class="ev-lbl">if Jet Airways' 2019 collapse is handled differently</div><div class="ev-tag">The EDA's simple 95M falls inside the range</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>WHAT IT MEANS →</b>Mostly a lost level, not slower growth: traffic grows at its pre-COVID pace again.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         LIMITS
+         ===================================================== -->
+    <section class="slide" data-id="lim">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 21</b><span>LIMITS</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">What this forecast <em>cannot tell you</em></h1>
+      </div>
+
+      <div class="abs ins-grid" style="height:714px">
+        <div class="panel ins rise" style="--d:.3s"><div class="ev-k">01 · EVIDENCE</div><div class="ins-big">1 year</div>
+          <div class="ins-h">One holdout year</div><div class="ins-s">Twelve months from one start. The 19-start backtest is the better guide</div></div>
+        <div class="panel ins rise" style="--d:.4s"><div class="ev-k">02 · HOLDOUT</div><div class="ins-big">5.0% <small>vs 4.1%</small></div>
+          <div class="ins-h">Passengers alone: naive did better</div><div class="ins-s">The final model won on flights and across all six series</div></div>
+        <div class="panel ins rise" style="--d:.5s"><div class="ev-k">03 · NOIDA</div><div class="ins-big">5 months</div>
+          <div class="ins-h">Of data since Noida opened</div><div class="ins-s">The domestic dip rests on them</div></div>
+        <div class="panel ins rise" style="--d:.6s"><div class="ev-k">04 · CAPACITY</div><div class="ins-big">~100M · ~2,000</div>
+          <div class="ins-h">Capacity figures are approximate</div><div class="ins-s">Public figures. No official declared capacity is published</div></div>
+        <div class="panel ins rise" style="--d:.7s"><div class="ev-k">05 · DATA</div><div class="ins-big">Monthly</div>
+          <div class="ins-h">No view of peak hours</div><div class="ins-s">Hourly peaks drive terminal and runway design</div></div>
+        <div class="panel ins rise" style="--d:.8s"><div class="ev-k">06 · SCENARIOS</div><div class="ins-big">No new shocks</div>
+          <div class="ins-h">Ranges cover growth only</div><div class="ins-s">A pandemic, closure or airline failure would widen them</div></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 20 — TAKEAWAYS
+         ===================================================== -->
+    <section class="slide" data-id="f5" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 22</b><span>TAKEAWAYS</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Flat for a year, <em>full within five</em> if growth holds</h1>
+      </div>
+
+      <div class="abs ins-grid two">
+        <div class="panel ins rise" style="--d:.3s"><div class="ev-k">01 · NEXT 12 MONTHS</div><div class="ins-big">−0.4%</div>
+          <div class="ins-h">A flat year for passengers</div><div class="ins-s">Inside the ±5% error. Domestic dips after Noida opened; international grows 5.5%</div></div>
+        <div class="panel ins rise" style="--d:.4s"><div class="ev-k">02 · DEMAND</div><div class="ins-big">7–8% <small>a year</small></div>
+          <div class="ins-h">Underlying growth is back at its pre-COVID pace</div><div class="ins-s">The 2025 stall came from supply shocks. The capacity baseline assumes a cautious 4.4%</div></div>
+        <div class="panel ins rise" style="--d:.5s"><div class="ev-k">03 · CAPACITY</div><div class="ins-big">FY2031-32</div>
+          <div class="ins-h">The terminal fills before the runway</div><div class="ins-s">Baseline, busiest month. FY2030-31 if growth is higher; never if it fades</div></div>
+        <div class="panel ins rise" style="--d:.6s"><div class="ev-k">04 · COVID</div><div class="ins-big">92–109M</div>
+          <div class="ins-h">Passengers lost, 2020–22</div><div class="ins-s">A lost level, not slower growth</div></div>
+      </div>
+
+      <div class="abs live" data-step="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span><b>Live test:</b> forecasts to Dec 2027 frozen on 3 Dec 2026, before AAI's November data, and scored as each month comes out</span>
+        <code>SHA-256 92ECEF74…08E5</code>
+      </div>
+    </section>
+  </main>
+
+  <div class="hint" id="hint">Next <kbd>→</kbd></div>
+
+  <footer class="runway"><svg id="runwaySvg" viewBox="0 0 1680 40" preserveAspectRatio="none"></svg></footer>
+</div>
+
+<!-- icon sprites -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8c.8 0 1.3.9 1.3 1.9V9l7.9 4.6v2.1l-7.9-2.5v5.3l2.3 1.7v1.7L12 20.8l-3.6 1.1v-1.7l2.3-1.7v-5.3l-7.9 2.5v-2.1L10.7 9V3.7c0-1 .5-1.9 1.3-1.9z"/></symbol>
+  </defs>
+</svg>
+
+<script>
+/* ============================================================
+   DATA (from data/processed/igi_monthly.csv, in millions)
+   ============================================================ */
+const PAX_TOTAL=[4.295,4.244,4.59,4.443,4.752,4.572,4.701,4.614,4.578,4.723,4.96,5.159,5.197,4.817,5.186,5.02,5.431,5.251,5.168,5.199,5.096,5.592,5.546,5.947,5.85,5.543,6.048,5.864,5.9,5.817,5.886,5.796,5.641,5.829,5.604,6.088,5.951,5.376,5.481,4.969,5.28,5.502,5.806,5.778,5.701,6.011,6.328,6.309,6.1,5.993,3.525,0.021,0.195,1.016,1.06,1.363,1.677,2.14,2.504,2.907,3.07,3.219,3.413,2.637,0.981,1.507,2.296,3.02,3.22,4.065,4.7,5.011,3.037,3.789,5.076,4.925,5.239,5.126,4.908,5.008,5.072,5.466,5.695,6.151,5.846,5.762,6.131,6.013,6.072,5.94,5.925,5.939,5.802,6.085,6.074,6.624,6.295,6.275,6.629,6.282,6.544,6.49,6.384,6.392,6.233,6.442,6.789,7.066,6.904,6.717,7.016,6.674,6.25,6.163,5.813,5.925,5.837,6.52,7.299,7.03,7.229,6.96,7.002,6.652,7.166,6.579,6.027,6.084,5.994,6.549];
+const PAX_DOM=[2.977,3.041,3.27,3.272,3.567,3.348,3.477,3.361,3.358,3.478,3.625,3.745,3.752,3.486,3.737,3.711,4.098,3.883,3.788,3.815,3.748,4.156,4.042,4.331,4.238,4.065,4.434,4.384,4.42,4.276,4.352,4.283,4.175,4.303,4.037,4.371,4.207,3.827,3.89,3.581,3.858,4.033,4.338,4.277,4.225,4.422,4.637,4.523,4.35,4.471,2.756,0.001,0.155,0.883,0.867,1.135,1.446,1.877,2.191,2.508,2.625,2.78,2.91,2.215,0.815,1.329,2.029,2.621,2.759,3.419,3.976,4.169,2.327,3.066,4.093,3.939,4.18,3.943,3.657,3.773,3.835,4.126,4.273,4.607,4.351,4.363,4.629,4.626,4.623,4.414,4.375,4.429,4.307,4.454,4.396,4.771,4.47,4.544,4.793,4.64,4.86,4.732,4.664,4.666,4.546,4.687,4.936,5.112,4.906,4.868,5.081,4.844,4.545,4.457,4.169,4.259,4.217,4.749,5.392,5.02,5.175,5.112,5.213,4.93,5.393,4.841,4.316,4.389,4.257,4.668];
+const PAX_INTL=[1.318,1.204,1.319,1.171,1.185,1.224,1.224,1.253,1.22,1.245,1.336,1.414,1.446,1.331,1.449,1.309,1.334,1.368,1.38,1.385,1.348,1.437,1.504,1.616,1.612,1.478,1.614,1.48,1.48,1.541,1.534,1.513,1.466,1.525,1.567,1.718,1.744,1.549,1.591,1.387,1.423,1.469,1.468,1.501,1.475,1.589,1.691,1.786,1.75,1.523,0.769,0.02,0.04,0.133,0.193,0.228,0.231,0.263,0.314,0.399,0.444,0.439,0.503,0.422,0.166,0.177,0.267,0.399,0.461,0.646,0.725,0.843,0.71,0.722,0.984,0.986,1.059,1.183,1.251,1.235,1.237,1.34,1.421,1.544,1.495,1.399,1.502,1.387,1.449,1.526,1.55,1.51,1.496,1.631,1.678,1.852,1.824,1.731,1.835,1.643,1.684,1.758,1.72,1.727,1.686,1.756,1.853,1.954,1.998,1.849,1.935,1.83,1.705,1.706,1.644,1.665,1.62,1.771,1.908,2.01,2.054,1.848,1.789,1.722,1.774,1.738,1.711,1.694,1.737,1.881];
+/* log passengers per day, total, Apr 2022 – Oct 2026 (55 months): real order and one shuffle (lag-1 r = 0.08) */
+const LOGD_REAL=[12.009,12.038,12.049,11.972,11.993,12.038,12.08,12.154,12.198,12.147,12.235,12.195,12.208,12.185,12.196,12.161,12.163,12.173,12.187,12.218,12.272,12.221,12.285,12.273,12.252,12.26,12.285,12.235,12.237,12.244,12.244,12.33,12.337,12.314,12.388,12.33,12.313,12.214,12.233,12.142,12.161,12.179,12.256,12.402,12.332,12.36,12.424,12.328,12.309,12.351,12.298,12.178,12.187,12.205,12.261];
+const LOGD_SHUF=[12.314,11.993,12.173,12.402,12.252,12.08,12.179,12.298,12.351,12.235,12.147,12.142,12.221,12.038,12.26,12.261,12.235,12.332,12.049,12.273,12.285,12.424,12.313,12.214,12.328,12.309,12.205,12.36,12.388,12.33,12.178,12.272,12.195,12.185,12.187,12.161,12.187,12.256,12.218,12.337,12.154,12.198,12.244,12.009,12.161,12.163,12.233,12.237,12.244,11.972,12.196,12.208,12.33,12.285,12.038];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthLabel=i=>`${MON[i%12]} ${2016+Math.floor(i/12)}`;
+
+/* ============================================================
+   ENGINE — scaling, navigation, builds, job control
+   ============================================================ */
+const SVGNS='http://www.w3.org/2000/svg';
+const stage=document.getElementById('stage');
+const slides=[...document.querySelectorAll('.slide')];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0, step=0, jobs=[], started=false;
+
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+function later(fn,ms){const id=setTimeout(fn,ms);jobs.push(()=>clearTimeout(id));}
+function anim(fn){let id=0;const loop=t=>{id=fn(t)?requestAnimationFrame(loop):0};id=requestAnimationFrame(loop);jobs.push(()=>cancelAnimationFrame(id));}
+function tween(dur,fn,delay=0,ease=e=>1-Math.pow(1-e,3)){
+  if(reduced){fn(1);return;}
+  later(()=>{const t0=performance.now();anim(t=>{const p=Math.min(1,(t-t0)/dur);fn(ease(p));return p<1;});},delay);
+}
+function clearJobs(){jobs.forEach(f=>f());jobs=[];}
+const el=(tag,attrs={},parent)=>{const n=document.createElementNS(SVGNS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;};
+const fmt=(v,dec)=>v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+
+function countUp(node,delay=0,dur=1500){
+  const to=+node.dataset.count,dec=+(node.dataset.dec||0),suf=node.dataset.suf||'';
+  node.textContent=fmt(0,dec)+suf;
+  tween(dur,e=>{node.textContent=fmt(to*e,dec)+suf;},delay);
+}
+const SCR='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function scramble(node,delay=0){
+  const fin=node.dataset.text;node.textContent=fin.replace(/[^ ]/g,' ');
+  if(reduced){node.textContent=fin;return;}
+  let f=0;const total=10+fin.length*2;
+  later(function tick(){
+    f++;let out='';
+    for(let i=0;i<fin.length;i++){const c=fin[i];out+=(c===' '||f>=6+i*2)?c:(f<i?' ':SCR[Math.random()*SCR.length|0]);}
+    node.textContent=out;if(f<total)later(tick,38);
+  },delay);
+}
+const FLAPC='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function buildFlaps(row){row.innerHTML='';for(const c of row.dataset.flap){const t=document.createElement('span');t.className='flap';t.innerHTML='<b></b>';row.appendChild(t);}}
+function runFlaps(row,delay=0){
+  const txt=row.dataset.flap;
+  [...row.children].forEach((t,i)=>{
+    const b=t.firstChild,target=txt[i];b.textContent='';
+    if(target===' ')return;
+    if(reduced){b.textContent=target;return;}
+    let n=7+(Math.random()*7|0);
+    later(function tick(){
+      if(n--<=0){b.textContent=target;flick(t);return;}
+      b.textContent=FLAPC[Math.random()*FLAPC.length|0];flick(t);later(tick,60);
+    },delay+i*70);
+  });
+}
+function flick(t){t.classList.remove('flick');void t.offsetWidth;t.classList.add('flick');}
+
+/* ---------- chrome: counter, steps, runway ---------- */
+const counter=document.getElementById('counter'),stepsEl=document.getElementById('steps'),hint=document.getElementById('hint');
+const rw=document.getElementById('runwaySvg');
+(function buildRunway(){
+  for(let x=0;x<=1680;x+=36){
+    const i=x/36;
+    el('circle',{cx:x,cy:4,r:2.4,class:'rw-light',style:`animation-delay:${(i*0.045).toFixed(3)}s`},rw);
+    el('circle',{cx:x,cy:36,r:2.4,class:'rw-light',style:`animation-delay:${(i*0.045).toFixed(3)}s`},rw);
+  }
+  el('line',{x1:0,y1:20,x2:1680,y2:20,stroke:'rgba(234,240,248,.22)','stroke-width':2,'stroke-dasharray':'22 18'},rw);
+  slides.forEach((_,i)=>{const x=slides.length>1?i/(slides.length-1)*1680:0;el('rect',{x:x-1,y:12,width:2,height:16,fill:'rgba(255,194,51,.5)'},rw);});
+  const g=el('g',{id:'rwPlane'},rw);
+  el('use',{href:'#i-plane',x:-15,y:-15,width:30,height:30,fill:'#FFC233',style:'color:#FFC233'},g);
+})();
+function updateChrome(){
+  const n=slides.length,two=v=>String(v).padStart(2,'0');
+  counter.innerHTML=[...two(cur+1)].map(c=>`<span>${c}</span>`).join('')+'<i>/</i>'+[...two(n)].map(c=>`<span>${c}</span>`).join('');
+  const maxS=+(slides[cur].dataset.steps||0);
+  stepsEl.innerHTML=maxS?Array.from({length:maxS+1},(_,i)=>`<b class="${i<=step?'on':''}"></b>`).join(''):'';
+  hint.classList.toggle('show',step<maxS||cur<n-1);
+  stage.classList.toggle('on-intro',cur===0);
+  const x=n>1?cur/(n-1)*1680:0;
+  document.getElementById('rwPlane').style.transform=`translate(${x}px,20px) rotate(90deg)`;
+  history.replaceState(null,'',`#${cur+1}`);
+}
+
+/* ---------- navigation ---------- */
+function show(i,s=0){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  clearJobs();
+  slides.forEach((sl,k)=>{sl.classList.toggle('is-active',k===i);sl.classList.toggle('is-past',k<i);sl.classList.remove('play');
+    sl.querySelectorAll('[data-step]').forEach(n=>n.classList.remove('on'));});
+  cur=i;step=0;
+  const sl=slides[i];void sl.offsetWidth;sl.classList.add('play');
+  (ENTER[sl.dataset.id]||(()=>{}))(sl);
+  for(let k=1;k<=s;k++)revealStep(k,k===s?0:0);
+  updateChrome();
+}
+function revealStep(k){
+  const sl=slides[cur];step=k;
+  sl.querySelectorAll(`[data-step="${k}"]`).forEach(n=>n.classList.add('on'));
+  (STEP[sl.dataset.id]?.[k]||(()=>{}))(sl);
+  updateChrome();
+}
+function next(){if(!started)return;const maxS=+(slides[cur].dataset.steps||0);if(step<maxS)revealStep(step+1);else if(cur<slides.length-1)show(cur+1);}
+function prev(){if(!started)return;if(step>0){const s=step-1;show(cur,s);}else if(cur>0){const p=slides[cur-1];show(cur-1,+(p.dataset.steps||0));}}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')show(0);
+  else if(e.key==='End')show(slides.length-1,+(slides.at(-1).dataset.steps||0));
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();}
+});
+stage.addEventListener('click',e=>{if(e.target.closest('.no-advance'))return;(e.clientX<innerWidth*0.25)?prev():next();});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next:prev)();tx=null;});
+
+/* ============================================================
+   SLIDE 1 — intro
+   ============================================================ */
+const flightSvg=document.getElementById('flightSvg');
+function buildFlight(){
+  flightSvg.innerHTML='';
+  // real monthly totals, Apr 2022 – Oct 2026 (post-COVID, 55 months)
+  const v=PAX_TOTAL.slice(75), NOW=1150, H=290, lo=4.6, hi=7.7;
+  const y=d=>H-14-(d-lo)/(hi-lo)*(H-34);
+  const pts=v.map((d,i)=>[i/(v.length-1)*NOW,y(d)]);
+  const histD='M'+pts.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join(' L');
+  // forecast centre: gentle continuation from the last-12-month level, widening cone
+  const last=pts.at(-1), lvl=v.slice(-12).reduce((a,b)=>a+b)/12, fc=[], up=[], dn=[];
+  for(let k=0;k<=24;k++){
+    const t=k/24, x=NOW+t*(1680-NOW), season=Math.sin((k+2)/12*2*Math.PI)*0.22*Math.min(1,k/3);
+    const c=(1-Math.min(1,k/2))*last[1]+Math.min(1,k/2)*y(lvl*(1+0.05*t)+season), w=8+t*80;
+    fc.push([x,c]);up.push([x,c-w]);dn.push([x,c+w]);
+  }
+  const fcD='M'+fc.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join(' L');
+  const coneD='M'+up.map(p=>p.join(' ')).join(' L')+' L'+dn.reverse().map(p=>p.join(' ')).join(' L')+'Z';
+
+  const defs=el('defs',{},flightSvg);
+  const lg=el('linearGradient',{id:'histGrad',x1:0,x2:1,y1:0,y2:0},defs);
+  el('stop',{offset:0,'stop-color':'#2BC4BF','stop-opacity':.25},lg);el('stop',{offset:1,'stop-color':'#2BC4BF','stop-opacity':1},lg);
+  const cp=el('clipPath',{id:'coneClip'},defs);const clipR=el('rect',{x:NOW,y:-20,width:0,height:H+40},cp);
+
+  el('line',{x1:0,y1:H-6,x2:1680,y2:H-6,stroke:'rgba(159,176,200,.14)'},flightSvg);
+  const nowG=el('g',{opacity:0},flightSvg);
+  el('line',{x1:NOW,y1:4,x2:NOW,y2:H-6,stroke:'rgba(255,194,51,.55)','stroke-dasharray':'3 5'},nowG);
+  el('text',{x:NOW+10,y:12,class:'fl-lbl amber'},nowG).textContent='NOW';
+  const coneG=el('g',{'clip-path':'url(#coneClip)'},flightSvg);
+  el('path',{d:coneD,fill:'rgba(255,194,51,.10)',stroke:'rgba(255,194,51,.28)','stroke-width':1},coneG);
+  el('path',{d:fcD,fill:'none',stroke:'#FFC233','stroke-width':2.5,'stroke-dasharray':'8 8','stroke-linecap':'round'},coneG);
+  el('text',{x:1680,y:12,class:'fl-lbl amber','text-anchor':'end'},coneG).textContent='FORECAST →';
+  const hist=el('path',{d:histD,fill:'none',stroke:'url(#histGrad)','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},flightSvg);
+  const fcPath=el('path',{d:fcD,fill:'none',stroke:'none'},flightSvg);
+  const plane=el('g',{opacity:0},flightSvg);
+  el('circle',{r:16,fill:'rgba(255,194,51,.14)'},plane);
+  el('use',{href:'#i-plane',x:-14,y:-14,width:28,height:28,style:'color:#FFC233'},plane);
+  return {hist,fcPath,plane,nowG,clipR,NOW};
+}
+function placeOn(path,len,g){
+  const L=path.getTotalLength(),a=path.getPointAtLength(Math.min(L,len)),b=path.getPointAtLength(Math.min(L,len+2)),c=path.getPointAtLength(Math.max(0,len-2));
+  const ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI;
+  g.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${ang+90})`);
+}
+const ENTER={}, STEP={};
+ENTER.intro=sl=>{
+  sl.querySelectorAll('[data-flap]').forEach((r,k)=>{buildFlaps(r);runFlaps(r,250+k*420);});
+  sl.querySelectorAll('.board [data-text]').forEach((n,k)=>scramble(n,800+Math.floor(k/3)*260+(k%3)*60));
+  const f=buildFlight(), L=f.hist.getTotalLength(), FL=f.fcPath.getTotalLength();
+  f.hist.style.strokeDasharray=L;f.hist.style.strokeDashoffset=L;
+  later(()=>f.plane.setAttribute('opacity',1),1300);
+  tween(2600,e=>{f.hist.style.strokeDashoffset=L*(1-e);placeOn(f.hist,L*e,f.plane);},1300,e=>e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2);
+  later(()=>f.nowG.setAttribute('opacity',1),3800);
+  tween(1800,e=>{f.clipR.setAttribute('width',(1680-f.NOW)*e+2);placeOn(f.fcPath,FL*e,f.plane);},3950,e=>1-Math.pow(1-e,2));
+  if(reduced){f.hist.style.strokeDashoffset=0;f.plane.setAttribute('opacity',1);}
+};
+
+/* ============================================================
+   SLIDE 2 — data
+   ============================================================ */
+const lineSvg=document.getElementById('lineSvg');
+const C={X0:46,X1:1624,Ytop:16,Y0:256,max:8};
+const lx=i=>C.X0+i*(C.X1-C.X0)/129, ly=v=>C.Y0-v/C.max*(C.Y0-C.Ytop);
+let chart=null;
+function buildChart(){
+  lineSvg.innerHTML='';
+  const g=el('g',{},lineSvg);
+  // COVID band (Mar 2020 – Mar 2022)
+  const bx0=lx(50)-3,bx1=lx(74)+3;
+  el('rect',{x:bx0,y:C.Ytop,width:bx1-bx0,height:C.Y0-C.Ytop,fill:'rgba(229,83,75,.11)'},g);
+  for(let v=0;v<=8;v+=2){
+    el('line',{x1:C.X0,x2:C.X1,y1:ly(v),y2:ly(v),class:'gridl'},g);
+    el('text',{x:C.X0-10,y:ly(v)+4,class:'ax','text-anchor':'end'},g).textContent=v;
+  }
+  // runway lights = one per month
+  const lights=PAX_TOTAL.map((_,i)=>el('circle',{cx:lx(i),cy:274,r:2.6,class:'light'},g));
+  for(let yr=0;yr<=10;yr++)el('text',{x:lx(yr*12),y:294,class:'ax','text-anchor':yr===0?'start':'middle'},g).textContent=2016+yr;
+  // line
+  const d='M'+PAX_TOTAL.map((v,i)=>`${lx(i).toFixed(1)} ${ly(v).toFixed(1)}`).join(' L');
+  el('path',{d:d+` L${lx(129)} ${C.Y0} L${lx(0)} ${C.Y0}Z`,fill:'rgba(43,196,191,.08)',class:'ann-fade',id:'areaFill'},g);
+  const line=el('path',{d,fill:'none',stroke:'#2BC4BF','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+  // annotations (appear as the line reaches them)
+  const anns=[];
+  const ann=(idx,build)=>{const a=el('g',{class:'ann-fade'},g);build(a);anns.push([idx,a]);};
+  ann(28,a=>{const t=el('text',{x:lx(14),y:ly(6.75),class:'ann'},a);t.innerHTML='<tspan class="b">+7.2% a year</tspan> 2016–19';});
+  ann(50,a=>{el('text',{x:(bx0+bx1)/2,y:C.Ytop+18,class:'ann','text-anchor':'middle'},a).innerHTML='<tspan class="b">COVID-19</tspan>';
+            el('text',{x:(bx0+bx1)/2,y:C.Ytop+36,class:'ann','text-anchor':'middle'},a).textContent='lockdowns & flight bans';});
+  ann(51,a=>{el('circle',{cx:lx(51),cy:ly(PAX_TOTAL[51]),r:4.5,fill:'#2BC4BF',stroke:'#0E1B30','stroke-width':2},a);
+            el('text',{x:lx(51)+10,y:ly(PAX_TOTAL[51])-8,class:'ann'},a).innerHTML='<tspan class="b">0.02M</tspan> · Apr 2020';});
+  ann(118,a=>{el('circle',{cx:lx(118),cy:ly(7.299),r:4.5,fill:'#2BC4BF',stroke:'#0E1B30','stroke-width':2},a);
+            el('text',{x:lx(118)-10,y:ly(7.299)-6,class:'ann','text-anchor':'end'},a).innerHTML='Record <tspan class="b">7.30M</tspan> · Nov 2025';});
+  ann(129,a=>{el('circle',{cx:lx(129),cy:ly(6.549),r:4.5,fill:'#2BC4BF',stroke:'#0E1B30','stroke-width':2},a);
+            el('line',{x1:lx(129),y1:ly(6.549)+6,x2:lx(129),y2:96,stroke:'rgba(234,240,248,.35)'},a);
+            el('text',{x:lx(129),y:112,class:'ann','text-anchor':'end'},a).innerHTML='<tspan class="b">6.55M</tspan> · Oct 2026';});
+  // hover layer
+  const tipG=el('g',{opacity:0,'pointer-events':'none'},lineSvg);
+  const cross=el('line',{y1:C.Ytop,y2:C.Y0,stroke:'rgba(234,240,248,.35)','stroke-width':1},tipG);
+  const dot=el('circle',{r:5,fill:'#2BC4BF',stroke:'#0E1B30','stroke-width':2},tipG);
+  const box=el('g',{},tipG);
+  el('rect',{width:196,height:86,rx:8,class:'tip-box'},box);
+  const t1=el('text',{x:12,y:24,class:'tip-t'},box),t2=el('text',{x:12,y:46,class:'tip-v'},box),t3=el('text',{x:12,y:62,class:'tip-v'},box),t4=el('text',{x:12,y:78,class:'tip-v'},box);
+  const hit=el('rect',{x:C.X0-6,y:0,width:C.X1-C.X0+12,height:284,fill:'transparent',class:'no-advance',style:'cursor:crosshair'},lineSvg);
+  hit.addEventListener('mousemove',e=>{
+    const r=lineSvg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*1640;
+    const i=Math.max(0,Math.min(129,Math.round((sx-C.X0)/((C.X1-C.X0)/129))));
+    const x=lx(i),yv=ly(PAX_TOTAL[i]);
+    cross.setAttribute('x1',x);cross.setAttribute('x2',x);dot.setAttribute('cx',x);dot.setAttribute('cy',yv);
+    t1.textContent=monthLabel(i);
+    t2.textContent=`Total     ${PAX_TOTAL[i].toFixed(2)}M`;
+    t3.textContent=`Domestic  ${PAX_DOM[i].toFixed(2)}M`;
+    t4.textContent=`Intl      ${PAX_INTL[i].toFixed(2)}M`;
+    const bx=x>C.X1-220?x-208:x+12, by=Math.max(0,Math.min(174,yv-43));
+    box.setAttribute('transform',`translate(${bx} ${by})`);
+    tipG.setAttribute('opacity',1);
+  });
+  hit.addEventListener('mouseleave',()=>tipG.setAttribute('opacity',0));
+  hit.addEventListener('click',e=>e.stopPropagation());
+  return {line,lights,anns};
+}
+const scatSvg=document.getElementById('scatSvg');
+function buildScatter(){
+  scatSvg.innerHTML='';
+  const S={X0:22,X1:494,Y0:132,Y1:8,lo:11.95,hi:12.45};
+  const sx=v=>S.X0+(v-S.lo)/(S.hi-S.lo)*(S.X1-S.X0), sy=v=>S.Y0-(v-S.lo)/(S.hi-S.lo)*(S.Y0-S.Y1);
+  el('rect',{x:S.X0,y:S.Y1,width:S.X1-S.X0,height:S.Y0-S.Y1,fill:'none',stroke:'rgba(159,176,200,.12)'},scatSvg);
+  el('line',{x1:sx(S.lo),y1:sy(S.lo),x2:sx(S.hi),y2:sy(S.hi),stroke:'rgba(159,176,200,.18)','stroke-dasharray':'3 4'},scatSvg);
+  el('text',{x:S.X1,y:S.Y0+18,class:'ax','text-anchor':'end'},scatSvg).textContent='last month →';
+  el('text',{x:S.X0+6,y:S.Y1+18,class:'ax'},scatSvg).textContent='↑ this month';
+  const state=el('text',{x:S.X0,y:164,class:'scat-state'},scatSvg);
+  const dots=[];
+  for(let i=0;i<54;i++){
+    const a=[sx(LOGD_SHUF[i]),sy(LOGD_SHUF[i+1])], b=[sx(LOGD_REAL[i]),sy(LOGD_REAL[i+1])];
+    dots.push({a,b,n:el('circle',{cx:a[0],cy:a[1],r:4.2,fill:'#6F8199',stroke:'#0E1B30','stroke-width':1.5},scatSvg)});
+  }
+  return {dots,state};
+}
+const mix=(c1,c2,t)=>{const h=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));const a=h(c1),b=h(c2);return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`;};
+
+ENTER.ts=sl=>{
+  chart=buildChart();
+  const L=chart.line.getTotalLength(), shown=new Set();
+  chart.line.style.strokeDasharray=L;chart.line.style.strokeDashoffset=L;
+  sl.querySelectorAll('.fill').forEach(f=>f.style.width='0');
+  tween(2800,e=>{
+    chart.line.style.strokeDashoffset=L*(1-e);
+    const upto=Math.floor(e*129+0.001);
+    for(let i=0;i<=upto;i++)chart.lights[i].classList.add('on');
+    chart.anns.forEach(([idx,a])=>{if(idx<=upto&&!shown.has(a)){shown.add(a);a.classList.add('on');}});
+    if(e>=1)document.getElementById('areaFill').classList.add('on');
+  },500,e=>e);
+};
+STEP.ts={
+  1:sl=>{
+    const sc=buildScatter();
+    sc.state.textContent='Shuffled order · r = 0.08';
+    tween(1500,e=>{
+      sc.dots.forEach(d=>{d.n.setAttribute('cx',d.a[0]+(d.b[0]-d.a[0])*e);d.n.setAttribute('cy',d.a[1]+(d.b[1]-d.a[1])*e);d.n.setAttribute('fill',mix('#6F8199','#2BC4BF',e));});
+      sc.state.textContent=(e<1?'Re-ordering… r = ':'Real order · r = ')+(0.08+(0.82-0.08)*e).toFixed(2);
+    },1300,e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2);
+    if(reduced)sc.state.textContent='Real order · r = 0.82';
+    sl.querySelectorAll('.proofs [data-count]').forEach((n,k)=>countUp(n,500+k*150,1400));
+    later(()=>sl.querySelectorAll('.proofs .fill').forEach(f=>f.style.width=f.dataset.w+'%'),600);
+  }
+};
+
+/* ============================================================
+   SLIDES 3–8 — EDA insight charts
+   Data computed with the definitions in notebooks/src/01_eda.py
+   ============================================================ */
+const EDA={"seasonal_index":{"domestic_pre":[100.8,103.4,98.4,97.8,99.9,100.9,99.7,97.5,97.7,99.6,100.9,103.4],"domestic_post":[99.9,109.3,103.7,103.4,99.4,99.1,92.9,93.4,94.1,96.6,104.5,103.6],"international_pre":[107.9,108.0,103.7,95.7,93.3,98.9,95.3,95.5,95.5,95.8,103.4,107.1],"international_post":[107.4,108.6,102.0,97.5,93.9,99.4,94.1,92.9,93.5,97.3,105.1,108.3],"total_pre":[102.7,104.7,99.8,97.3,98.1,100.4,98.5,97.0,97.1,98.6,101.6,104.4],"total_post":[101.9,109.1,103.3,101.8,98.0,99.2,93.2,93.3,93.9,96.8,104.6,104.9]},"annual_pax_m":{"2016":55.6,"2017":63.5,"2018":69.9,"2019":68.5,"2020":28.5,"2021":37.1,"2022":59.5,"2023":72.2,"2024":77.8,"2025":78.1},"cagr":{"2016_19":7.2,"2019_25":2.2,"2023_25":4.0},"cf_total_m_from_2020":[6.378,5.762,5.874,5.325,5.659,5.897,6.223,6.193,6.11,6.442,6.782,6.761,6.835,6.176,6.296,5.707,6.066,6.32,6.669,6.637,6.549,6.904,7.269,7.247,7.326,6.619,6.748,6.117,6.501,6.774,7.148,7.114,7.019,7.4,7.79,7.767,7.852,7.094,7.232,6.556,6.968,7.26,7.661,7.624,7.522,7.931,8.35,8.324,8.416,7.603,7.751,7.027,7.468,7.781,8.211,8.172,8.062,8.5,8.949,8.922,9.02,8.149,8.308,7.531,8.004,8.34,8.8,8.758,8.641,9.111,9.591,9.562,9.667,8.734,8.904,8.071,8.578,8.938,9.432,9.387,9.261,9.764],"lost_m":95.2,"pct_of_path_last12":73,"recovery":{"passengers_domestic":"2022-05","passengers_international":"2023-06","passengers_total":"2023-02"},"yoy_start":"2023-04","yoy_dom":[17.5,10.6,11.9,19.6,17.4,12.3,8.0,2.9,3.6,2.7,4.2,3.5,0.3,5.1,7.2,6.6,5.3,5.6,5.2,12.3,7.1,9.7,7.1,6.0,4.4,-6.5,-5.8,-10.6,-8.7,-7.2,1.3,9.2,-1.8,5.5,5.0,2.6,1.8,18.6,8.6,3.5,3.0,0.9,-1.7],"yoy_intl":[40.6,36.9,29.0,23.8,22.2,21.0,21.7,18.1,20.0,22.1,23.7,22.2,18.4,16.2,15.2,11.0,14.4,12.8,7.6,10.4,5.5,9.5,6.8,5.4,11.4,1.2,-3.0,-4.4,-3.5,-3.9,0.9,3.0,2.9,2.8,-0.1,-7.5,-5.9,4.1,1.9,4.0,1.7,7.2,6.2],"yoy_total":[22.1,15.9,15.9,20.7,18.6,14.4,11.3,6.7,7.7,7.7,8.9,8.1,4.5,7.8,9.3,7.7,7.6,7.4,5.9,11.8,6.7,9.7,7.1,5.8,6.2,-4.5,-5.0,-8.9,-7.3,-6.3,1.2,7.5,-0.5,4.7,3.6,-0.2,-0.3,14.7,6.8,3.7,2.7,2.7,0.5],"ppm_domestic":[null,null,null,null,null,null,null,null,null,null,null,140.2,141.3,141.8,141.9,142.1,142.5,143.2,143.1,143.2,143.2,143.8,144.3,144.3,144.3,144.6,145.3,145.9,145.8,145.9,146.5,146.8,147.2,147.1,146.8,146.8,146.7,146.6,146.1,145.3,144.8,144.6,145.0,145.4,145.7,146.0,146.8,146.9,146.6,146.7,145.4,145.9,145.8,144.2,141.2,138.5,134.9,131.3,126.5,121.3,116.7,112.0,111.3,110.5,109.0,109.4,110.9,112.8,114.5,116.9,119.1,121.3,120.8,122.3,124.9,128.3,131.8,133.5,134.5,135.2,136.6,137.7,139.1,141.1,144.0,145.3,146.5,148.3,150.2,152.4,154.2,155.8,157.0,157.8,158.4,159.3,160.5,160.8,161.3,161.6,161.5,161.2,161.5,161.5,161.4,161.3,162.1,162.2,162.3,162.9,162.8,162.6,161.8,161.7,161.3,161.6,161.3,161.1,161.0,160.8,160.6,160.5,160.2,159.7,160.4,160.7,160.8,159.5,159.3,159.3],"ppm_international":[null,null,null,null,null,null,null,null,null,null,null,154.7,154.5,154.9,154.4,154.6,154.9,155.2,155.6,155.8,156.1,157.0,157.6,158.2,158.5,158.9,159.6,160.2,160.5,161.1,161.3,161.8,162.2,162.2,162.2,162.2,162.5,162.7,163.1,163.8,165.1,165.9,166.3,166.2,166.1,165.8,166.1,166.3,166.0,165.1,162.3,160.8,158.4,154.2,149.9,145.6,140.4,133.8,124.5,112.9,99.1,84.8,80.4,82.7,81.1,80.9,82.0,84.1,87.1,91.8,97.1,102.4,104.8,108.6,114.7,121.0,129.6,137.3,143.8,148.7,153.3,157.6,160.5,163.4,167.6,170.5,172.1,172.3,173.3,174.4,175.3,176.0,176.7,177.3,178.3,179.8,181.0,182.0,183.0,184.2,184.7,185.0,184.8,184.9,184.9,184.9,185.9,186.3,187.1,188.2,188.5,189.1,188.6,188.4,188.1,188.0,187.9,187.9,187.6,186.9,186.2,185.2,184.5,183.2,182.7,182.0,182.1,181.7,180.8,179.9],"ppm_2019":{"domestic":147,"international":166},"ppm_last":{"domestic":159,"international":180},"ppm_intl_peak":{"m":"2025-04","v":189},"diwali":[{"year":2016,"diwali":"30 Oct","month":"Oct","dom":7.7},{"year":2017,"diwali":"19 Oct","month":"Oct","dom":0.5},{"year":2018,"diwali":"07 Nov","month":"Nov","dom":-3.0},{"year":2019,"diwali":"27 Oct","month":"Oct","dom":8.4},{"year":2022,"diwali":"24 Oct","month":"Oct","dom":7.0},{"year":2023,"diwali":"12 Nov","month":"Nov","dom":2.0},{"year":2024,"diwali":"31 Oct","month":"Oct","dom":8.8},{"year":2025,"diwali":"20 Oct","month":"Oct","dom":17.3}],"diwali_mean":{"Nov":-0.5,"Oct":8.3},"fog":[{"m":"Jan 16","fog":484.0,"rem":0.11},{"m":"Dec 16","fog":415.0,"rem":-0.7},{"m":"Jan 17","fog":455.0,"rem":0.07},{"m":"Dec 17","fog":216.0,"rem":0.93},{"m":"Jan 18","fog":361.0,"rem":-0.06},{"m":"Dec 18","fog":199.0,"rem":1.3},{"m":"Jan 19","fog":225.0,"rem":0.7},{"m":"Dec 19","fog":435.0,"rem":-1.06},{"m":"Jan 20","fog":288.0,"rem":-0.68},{"m":"Dec 22","fog":155.0,"rem":0.15},{"m":"Jan 23","fog":328.0,"rem":1.73},{"m":"Dec 23","fog":251.0,"rem":-0.51},{"m":"Jan 24","fog":385.0,"rem":-2.9},{"m":"Dec 24","fog":149.0,"rem":1.16},{"m":"Jan 25","fog":293.0,"rem":-0.35},{"m":"Dec 25","fog":258.0,"rem":-0.62},{"m":"Jan 26","fog":186.0,"rem":0.61}],"fog_rho":-0.54,"fog_p":0.024,"fog_n":17,"acf":[-0.22,-0.039,0.053,-0.055,-0.191,-0.012,0.14,-0.099,0.024,-0.077,0.049,-0.198,0.046,-0.086,0.1,0.058,-0.038,0.141],"acf_band":0.302,"acf_d12":[0.726,0.587,0.461,0.28,0.142,0.131,0.102,0.043,0.028,0.005,0.014,0.002,0.081,0.089,0.114,0.097,0.062,0.043],"band_d12":0.299};
+const COL={dom:'#2AA8C4',intl:'#E07A3C',cyan:'#2BC4BF',grey:'#6F8199',ink2:'#A7B6CC',surf:'#0E1B30',lost:'rgba(229,83,75,.26)'};
+const lin=(d0,d1,r0,r1)=>v=>r0+(v-d0)/(d1-d0)*(r1-r0);
+const P=pts=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+const sgn=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
+function txt(p,x,y,s,cls='lbl-s',anchor){const t=el('text',{x,y,class:cls},p);if(anchor)t.setAttribute('text-anchor',anchor);t.innerHTML=s;return t;}
+function dot(p,x,y,c,r=4.5){return el('circle',{cx:x,cy:y,r,fill:c,stroke:COL.surf,'stroke-width':2},p);}
+function gridY(p,X0,X1,vals,y,fmt=v=>v){vals.forEach(v=>{el('line',{x1:X0,x2:X1,y1:y(v),y2:y(v),class:'gridl'},p);txt(p,X0-10,y(v)+4,fmt(v),'ax','end');});}
+const fmtSigned=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'0';
+// vertical bar with a 4px rounded data end and a square base
+function barV(cx,base,end,bw){
+  const h=Math.abs(end-base);if(h<0.5)return '';
+  const r=Math.min(4,h),L=cx-bw/2,R=cx+bw/2;
+  return end<base?`M${L} ${base}V${end+r}Q${L} ${end} ${L+r} ${end}H${R-r}Q${R} ${end} ${R} ${end+r}V${base}Z`
+                 :`M${L} ${base}V${end-r}Q${L} ${end} ${L+r} ${end}H${R-r}Q${R} ${end} ${R} ${end-r}V${base}Z`;
+}
+// left-to-right reveal through a growing clip rectangle (works for dashed lines too)
+let clipN=0;
+function clipFor(svg,nodes,x0){
+  const defs=svg.querySelector('defs')||svg.insertBefore(document.createElementNS(SVGNS,'defs'),svg.firstChild),id='rv'+(++clipN);
+  const cp=el('clipPath',{id},defs),r=el('rect',{x:x0-14,y:-2000,width:0,height:5000},cp);
+  nodes.forEach(n=>n.setAttribute('clip-path',`url(#${id})`));
+  return {r,x0};
+}
+function grow(c,x1,dur,delay=0,ease=e=>e){tween(dur,e=>c.r.setAttribute('width',Math.max(0,(x1-c.x0+28)*e)),delay,ease);}
+function reveal(svg,nodes,x0,x1,dur,delay=0,ease){const c=clipFor(svg,nodes,x0);grow(c,x1,dur,delay,ease);return c;}
+function fadeAt(n,delay=0){n.classList.add('ann-fade');later(()=>n.classList.add('on'),reduced?0:delay);return n;}
+const hidden=n=>{n.classList.add('ann-fade');return n;};
+
+/* ---------- hover: tooltip box, mark tooltips, line crosshair ---------- */
+function makeTip(svg,W){
+  const g=el('g',{opacity:0,'pointer-events':'none'}),r=el('rect',{rx:8,class:'tip-box'},g),
+        t=[0,1,2,3,4,5,6].map(k=>el('text',{x:13,y:23+k*20,class:k?'tip-v':'tip-t'},g));
+  return {
+    show(x,y,lines){
+      svg.appendChild(g);
+      t.forEach((n,k)=>{n.textContent=lines[k]||'';n.style.display=k<lines.length?'':'none';});
+      const w=Math.max(...t.slice(0,lines.length).map(n=>n.getComputedTextLength()))+26,h=lines.length*20+13;
+      r.setAttribute('width',w);r.setAttribute('height',h);
+      const bx=x+16+w>W?x-16-w:x+16,by=Math.max(0,y-h/2);
+      g.setAttribute('transform',`translate(${bx} ${by})`);g.setAttribute('opacity',1);
+    },
+    hide(){g.setAttribute('opacity',0);}
+  };
+}
+function markTip(node,tip,x,y,lines){
+  node.addEventListener('mouseenter',()=>tip.show(x,y,lines));
+  node.addEventListener('mouseleave',()=>tip.hide());
+}
+function lineHover(svg,W,o){
+  const tip=makeTip(svg,W),
+        cross=el('line',{y1:o.Ytop,y2:o.Y0,stroke:'rgba(234,240,248,.35)','stroke-width':1,opacity:0,'pointer-events':'none'},svg),
+        dg=el('g',{'pointer-events':'none'},svg),
+        hit=el('rect',{x:o.X0-8,y:o.Ytop-10,width:o.X1-o.X0+16,height:o.Y0-o.Ytop+20,fill:'transparent',class:'no-advance',style:'cursor:crosshair'},svg);
+  hit.addEventListener('mousemove',e=>{
+    const b=svg.getBoundingClientRect(),sx=(e.clientX-b.left)/b.width*W;
+    let k=0,bd=1e9;for(let i=0;i<o.n;i++){const d=Math.abs(o.xOf(i)-sx);if(d<bd){bd=d;k=i;}}
+    const x=o.xOf(k),pts=o.dots(k).filter(d=>d.y!=null&&isFinite(d.y));
+    cross.setAttribute('x1',x);cross.setAttribute('x2',x);cross.setAttribute('opacity',1);
+    dg.innerHTML='';pts.forEach(d=>dot(dg,x,d.y,d.c,5));
+    tip.show(x,pts.length?Math.min(...pts.map(d=>d.y)):(o.Ytop+o.Y0)/2,o.lines(k));
+  });
+  hit.addEventListener('mouseleave',()=>{tip.hide();cross.setAttribute('opacity',0);dg.innerHTML='';});
+  hit.addEventListener('click',e=>e.stopPropagation());
+}
+
+/* ============================================================
+   SLIDE 3 — annual passengers + seasonal index
+   ============================================================ */
+function buildAnnual(svg){
+  svg.innerHTML='';
+  const W=400,X0=40,X1=396,Ytop=100,Y0=540,y=lin(0,90,Y0,Ytop),g=el('g',{},svg);
+  const yrs=Object.keys(EDA.annual_pax_m).map(Number),slot=(X1-X0)/yrs.length,bw=22;
+  gridY(g,X0,X1,[0,20,40,60,80],y);
+  const B=yrs.map((yr,i)=>{
+    const cx=X0+slot*(i+.5),v=EDA.annual_pax_m[yr],cov=yr===2020||yr===2021;
+    const p=el('path',{d:'',fill:cov?COL.grey:COL.cyan,'fill-opacity':cov?.6:1},g);
+    txt(g,cx,Y0+22,'’'+String(yr).slice(2),'ax','middle');
+    tween(700,e=>p.setAttribute('d',barV(cx,Y0,Y0-(Y0-y(v))*e,bw)),250+i*80);
+    return {cx,v,yr};
+  });
+  const shown={2016:1,2019:1,2020:1,2025:1};
+  B.forEach((b,i)=>{if(shown[b.yr])fadeAt(txt(g,b.cx,y(b.v)-9,b.v.toFixed(1),'lbl-b','middle'),1000+i*80);});
+  const br=(a,b,yy,s,d)=>{const q=el('g',{},g);
+    el('path',{d:`M${B[a].cx} ${yy+9}V${yy}H${B[b].cx}V${yy+9}`,fill:'none',stroke:'rgba(234,240,248,.5)','stroke-width':1.2},q);
+    txt(q,(B[a].cx+B[b].cx)/2,yy-9,s,'lbl-s','middle');fadeAt(q,d);};
+  br(0,3,y(69.9)-36,`<tspan class="b">+${EDA.cagr['2016_19']}%</tspan> a year`,1900);
+  br(3,9,y(78.1)-40,`<tspan class="b">+${EDA.cagr['2019_25']}%</tspan> a year`,2200);
+  fadeAt(txt(g,(B[4].cx+B[5].cx)/2,y(37.1)-12,'COVID','lbl-m','middle'),1700);
+  const tip=makeTip(svg,W);
+  B.forEach(b=>{const h=el('rect',{x:b.cx-slot/2,y:Ytop,width:slot,height:Y0-Ytop,fill:'transparent'},svg);
+    markTip(h,tip,b.cx,y(b.v),[String(b.yr),`${b.v.toFixed(1)}M passengers`]);});
+}
+function buildSeason(svg,seg,dur){
+  svg.innerHTML='';
+  const W=706,X0=50,X1=530,Ytop=30,Y0=470,x=i=>X0+i*(X1-X0)/11,y=lin(88,112,Y0,Ytop),g=el('g',{},svg);
+  const pre=EDA.seasonal_index[seg+'_pre'],post=EDA.seasonal_index[seg+'_post'],c=seg==='domestic'?COL.dom:COL.intl;
+  document.getElementById('s3key').style.background=c;
+  gridY(g,X0,X1,[90,95,105,110],y);
+  el('line',{x1:X0,x2:X1,y1:y(100),y2:y(100),stroke:'rgba(234,240,248,.45)'},g);
+  txt(g,X0-10,y(100)+4,'100','ax','end');
+  MON.forEach((m,i)=>txt(g,x(i),Y0+24,m,'ax','middle'));
+  const lp=el('path',{d:P(pre.map((v,i)=>[x(i),y(v)])),fill:'none',stroke:COL.ink2,'stroke-width':2,'stroke-dasharray':'6 6'},g);
+  const lq=el('path',{d:P(post.map((v,i)=>[x(i),y(v)])),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+  const dg=el('g',{},g);post.forEach((v,i)=>dot(dg,x(i),y(v),c));
+  reveal(svg,[lp,lq,dg],X0,X1,dur,150,e=>e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2);
+  // peak, low, and where the old pattern sits
+  const mx=post.indexOf(Math.max(...post)),mn=post.indexOf(Math.min(...post));
+  const ann=el('g',{},g);
+  txt(ann,mx<2?x(mx)+14:x(mx),y(post[mx])-(mx<2?4:14),`Peak · ${MON[mx]} ${post[mx].toFixed(0)}`,'lbl-b halo',mx<2?'start':'middle');
+  txt(ann,x(mn),y(post[mn])+28,`Low · ${MON[mn]} ${post[mn].toFixed(0)}`,'lbl-b halo','middle');
+  fadeAt(ann,dur+150);
+  // swing brackets: solid = now, dashed = before
+  const pm=Math.max(...pre),pn=Math.min(...pre);
+  const sw=(xx,a,b,col,dash,label)=>{const q=el('g',{},g);
+    el('path',{d:`M${xx-7} ${y(a)}H${xx}V${y(b)}H${xx-7}`,fill:'none',stroke:col,'stroke-width':2,'stroke-dasharray':dash},q);
+    txt(q,xx+8,(y(a)+y(b))/2+5,label,'lbl-b');return q;};
+  fadeAt(sw(X1+28,post[mx],post[mn],c,'none',`${(post[mx]-post[mn]).toFixed(0)} pts`),dur+350);
+  fadeAt(sw(X1+108,pm,pn,COL.ink2,'4 4',`${(pm-pn).toFixed(0)} pts`),dur+550);
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n:12,xOf:x,
+    dots:i=>[{y:y(post[i]),c},{y:y(pre[i]),c:COL.ink2}],
+    lines:i=>[`${MON[i]} · ${seg}`,`Post-COVID  ${post[i].toFixed(1)}`,`Pre-COVID   ${pre[i].toFixed(1)}`]});
+}
+let s3seg='domestic';
+document.querySelectorAll('#s3chips .chip').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();b.blur();
+  document.querySelectorAll('#s3chips .chip').forEach(c=>c.classList.toggle('on',c===b));
+  s3seg=b.dataset.seg;buildSeason(document.getElementById('s3b'),s3seg,700);
+}));
+ENTER.s3=()=>{
+  s3seg='domestic';document.querySelectorAll('#s3chips .chip').forEach(c=>c.classList.toggle('on',c.dataset.seg==='domestic'));
+  buildAnnual(document.getElementById('s3a'));
+  buildSeason(document.getElementById('s3b'),'domestic',1800);
+};
+
+/* ============================================================
+   SLIDE 4 — actual vs naive no-COVID path, breaks, recovery
+   ============================================================ */
+let s4={};
+ENTER.s4=()=>{
+  const svg=document.getElementById('s4c');svg.innerHTML='';
+  const W=1146,X0=50,X1=1110,Ytop=34,Y0=440,x=i=>X0+i*(X1-X0)/129,y=lin(0,10,Y0,Ytop),g=el('g',{},svg);
+  gridY(g,X0,X1,[0,2,4,6,8,10],y);
+  el('rect',{x:x(50),y:Ytop,width:x(74)-x(50),height:Y0-Ytop,fill:'rgba(159,176,200,.05)'},g);
+  for(let k=0;k<=10;k++)txt(g,x(k*12),Y0+22,2016+k,'ax',k?'middle':'start');
+  const cf=EDA.cf_total_m_from_2020,cx=k=>x(48+k);              // cf[0] = Jan 2020
+  const lost=hidden(el('path',{d:P([...cf.slice(2,27).map((v,k)=>[cx(k+2),y(v)]),...PAX_TOTAL.slice(50,75).map((v,k)=>[x(50+k),y(v)]).reverse()])+'Z',fill:COL.lost},g));
+  const gap=hidden(el('path',{d:P([...cf.slice(26).map((v,k)=>[cx(k+26),y(v)]),...PAX_TOTAL.slice(74).map((v,k)=>[x(74+k),y(v)]).reverse()])+'Z',fill:'rgba(159,176,200,.10)'},g));
+  const cfl=el('path',{d:P(cf.map((v,k)=>[cx(k),y(v)])),fill:'none',stroke:COL.ink2,'stroke-width':2,'stroke-dasharray':'7 6'},g);
+  const cfClip=clipFor(svg,[cfl],x(48));
+  // structural breaks (Bai–Perron, BIC): one band, a marker per break date
+  const brk=hidden(el('g',{},g));
+  el('rect',{x:x(51),y:Ytop,width:x(70)-x(51),height:Y0-Ytop,fill:'rgba(255,194,51,.09)'},brk);
+  el('line',{x1:x(51),x2:x(70),y1:Ytop,y2:Ytop,stroke:'#FFC233','stroke-width':2},brk);
+  [51,57,64,70].forEach(i=>el('path',{d:`M${x(i)} ${Ytop-7}L${x(i)+6} ${Ytop}L${x(i)} ${Ytop+7}L${x(i)-6} ${Ytop}Z`,fill:'#FFC233'},brk));
+  txt(brk,x(70)+18,Ytop+6,'4 breaks, all inside COVID','lbl-b halo');
+  const act=el('path',{d:P(PAX_TOTAL.map((v,i)=>[x(i),y(v)])),fill:'none',stroke:COL.cyan,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+  // labels for the two gaps
+  const lostLbl=hidden(el('g',{},g));
+  txt(lostLbl,x(60),y(4.9),`≈ ${Math.round(EDA.lost_m)}M passengers`,'lbl-b halo','middle');
+  txt(lostLbl,x(60),y(4.9)+22,'lost, 2020–22','lbl-s halo','middle');
+  const gapLbl=hidden(el('g',{},g));
+  txt(gapLbl,x(127),y(8.4),`Still ${100-EDA.pct_of_path_last12}% below`,'lbl-b halo','end');
+  txt(gapLbl,x(127),y(8.4)+22,'the old path','lbl-s halo','end');
+  // recovery strip: back to 2019 level (3-month average)
+  const rec=hidden(el('g',{},g)),RY=492,mi=s=>{const [a,b]=s.split('-').map(Number);return (a-2016)*12+b-1;};
+  txt(rec,X0,RY+5,'BACK TO 2019 LEVEL','lbl-m');
+  el('line',{x1:x(74),x2:X1,y1:RY,y2:RY,stroke:'rgba(159,176,200,.25)'},rec);
+  const R=EDA.recovery,flags=[[mi(R.passengers_domestic),'Domestic'],[mi(R.passengers_total),'Total'],[mi(R.passengers_international),'International']];
+  flags.forEach(([i,name],k)=>{
+    const yy=RY+27+(2-k)*27;
+    el('line',{x1:x(i),x2:x(i),y1:RY+6,y2:yy-4,stroke:'rgba(255,194,51,.45)'},rec);
+    el('path',{d:`M${x(i)} ${RY-6}L${x(i)+6} ${RY}L${x(i)} ${RY+6}L${x(i)-6} ${RY}Z`,fill:'#FFC233'},rec);
+    txt(rec,x(i)+8,yy,`<tspan class="b">${name}</tspan> · ${monthLabel(i)}`,'lbl-s');
+  });
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n:130,xOf:x,
+    dots:i=>[{y:y(PAX_TOTAL[i]),c:COL.cyan},i>=48?{y:y(cf[i-48]),c:COL.ink2}:{y:null}],
+    lines:i=>[monthLabel(i),`Actual  ${PAX_TOTAL[i].toFixed(2)}M`].concat(i>=48?[`Path    ${cf[i-48].toFixed(2)}M`]:[])});
+  reveal(svg,[act],X0,X1,2400,250,e=>e);
+  s4={lost,gap,cfClip,X1,brk,lostLbl,gapLbl,rec};
+};
+STEP.s4={
+  1:()=>{grow(s4.cfClip,s4.X1,1500,0);fadeAt(s4.lost,700);fadeAt(s4.lostLbl,1100);fadeAt(s4.gap,1300);fadeAt(s4.gapLbl,1600);},
+  2:()=>{fadeAt(s4.brk,0);fadeAt(s4.rec,800);}
+};
+
+/* ============================================================
+   SLIDE 5 — YoY growth + verified event lanes
+   ============================================================ */
+const EVENTS=[
+  ['Go First · 4th runway · bigger T1',[['2023-05-03','2023-06-30'],['2023-07-14','2023-08-04'],['2024-03-01','2024-03-22']]],
+  ['Runway 10/28 closed',[['2025-04-01','2025-05-07'],['2025-06-15','2025-10-25']]],
+  ['T2 closed',[['2025-04-15','2025-10-25']]],
+  ['Pakistan airspace closed',[['2025-04-24',null]]],
+  ['Operation Sindoor',[['2025-05-07','2025-05-15']]],
+  ['Air India widebody cuts',[['2025-06-12','2025-07-15']]],
+  ['IndiGo cancellations · Noida opens',[['2025-12-02','2025-12-10'],['2026-06-15',null]]]];
+ENTER.s5=()=>{
+  const svg=document.getElementById('s5c');svg.innerHTML='';
+  const W=1146,X0=56,X1=936,Ytop=30,Y0=250,n=EDA.yoy_dom.length,x=k=>X0+k*(X1-X0)/(n-1),y=lin(-15,45,Y0,Ytop),g=el('g',{},svg);
+  const [sy,sm]=EDA.yoy_start.split('-').map(Number),i0=(sy-2016)*12+sm-1;
+  const xd=s=>{const [Y,M,D]=s.split('-').map(Number);return x((Y-sy)*12+(M-sm)+(D-1)/new Date(Y,M,0).getDate());};
+  const LT=284,LP=41,LB=LT+EVENTS.length*LP+6;
+  const sx0=xd('2025-04-01'),sx1=xd('2025-10-31');
+  el('rect',{x:sx0,y:Ytop,width:sx1-sx0,height:LB-Ytop,fill:'rgba(229,83,75,.08)'},g);
+  txt(g,(sx0+sx1)/2,Ytop+16,'2025 SHOCKS','lbl-m','middle');
+  gridY(g,X0,X1,[-10,0,10,20,30,40],y,fmtSigned);
+  el('line',{x1:X0,x2:X1,y1:y(0),y2:y(0),stroke:'rgba(234,240,248,.45)'},g);
+  [[0,'Apr 2023'],[9,'Jan 2024'],[21,'Jan 2025'],[33,'Jan 2026'],[n-1,'Oct 2026']].forEach(([k,s])=>txt(g,x(k),Y0+20,s,'ax','middle'));
+  const D=EDA.yoy_dom,I=EDA.yoy_intl,T=EDA.yoy_total;
+  const ld=el('path',{d:P(D.map((v,k)=>[x(k),y(v)])),fill:'none',stroke:COL.dom,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+  const li=el('path',{d:P(I.map((v,k)=>[x(k),y(v)])),fill:'none',stroke:COL.intl,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+  const ends=el('g',{},g);
+  dot(ends,x(n-1),y(D[n-1]),COL.dom);dot(ends,x(n-1),y(I[n-1]),COL.intl);
+  txt(ends,X1+12,y(D[n-1])+5,`Domestic ${sgn(D[n-1])}%`,'lbl-b');
+  txt(ends,X1+12,y(I[n-1])+5,`International ${sgn(I[n-1])}%`,'lbl-b');
+  // event lanes
+  const lanes=el('g',{},g);
+  EVENTS.forEach(([name,segs],k)=>{
+    const top=LT+k*LP;let xs0=1e9,xe1=0;
+    segs.forEach(([s,e])=>{
+      const xs=xd(s),xe=e?Math.max(xd(e),xs+6):X1+16;xs0=Math.min(xs0,xs);xe1=Math.max(xe1,xe);
+      el('rect',{x:xs,y:top+24,width:xe-xs,height:10,rx:3,fill:COL.ink2},lanes);
+      if(!e)el('path',{d:`M${X1+17} ${top+21}l8 8l-8 8z`,fill:COL.ink2},lanes);
+    });
+    const right=xs0+name.length*8.8<X1+150;
+    fadeAt(txt(g,right?xs0:xe1,top+16,name,'lbl-s',right?'start':'end'),300+(xs0-X0)/(X1-X0)*2400);
+  });
+  reveal(svg,[ld,li,lanes],X0,X1+30,2400,250,e=>e);
+  fadeAt(ends,2600);
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n,xOf:x,
+    dots:k=>[{y:y(D[k]),c:COL.dom},{y:y(I[k]),c:COL.intl}],
+    lines:k=>[monthLabel(i0+k)+' vs a year earlier',`Domestic  ${sgn(D[k])}%`,`Intl      ${sgn(I[k])}%`,`Total     ${sgn(T[k])}%`]});
+};
+
+/* ============================================================
+   SLIDE 6 — passengers per flight (rolling 12 months)
+   ============================================================ */
+ENTER.s6=()=>{
+  const svg=document.getElementById('s6c');svg.innerHTML='';
+  const dom=EDA.ppm_domestic,intl=EDA.ppm_international,i0=dom.findIndex(v=>v!=null);
+  const W=1146,X0=56,X1=956,Ytop=34,Y0=520,x=i=>X0+(i-i0)*(X1-X0)/(129-i0),y=lin(60,200,Y0,Ytop),g=el('g',{},svg);
+  el('rect',{x:x(50),y:Ytop,width:x(74)-x(50),height:Y0-Ytop,fill:'rgba(159,176,200,.06)'},g);
+  txt(g,(x(50)+x(74))/2,Ytop+16,'COVID','lbl-m','middle');txt(g,(x(50)+x(74))/2,Ytop+36,'EMPTIER FLIGHTS','lbl-m','middle');
+  gridY(g,X0,X1,[60,100,140,180],y);
+  for(let yr=2017;yr<=2026;yr++)txt(g,x((yr-2016)*12),Y0+22,yr,'ax','middle');
+  const path=a=>P(a.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean));
+  const ld=el('path',{d:path(dom),fill:'none',stroke:COL.dom,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+  const li=el('path',{d:path(intl),fill:'none',stroke:COL.intl,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+  reveal(svg,[ld,li],X0,X1,2400,250,e=>e);
+  const ann=el('g',{},g),last=dom.length-1,i19=(2019-2016)*12+11;
+  dot(ann,x(i19),y(dom[i19]),COL.dom);dot(ann,x(i19),y(intl[i19]),COL.intl);
+  txt(ann,x(i19),y(dom[i19])-14,`2019: <tspan class="b">${EDA.ppm_2019.domestic}</tspan>`,'lbl-s halo','middle');
+  txt(ann,x(i19),y(intl[i19])-14,`2019: <tspan class="b">${EDA.ppm_2019.international}</tspan>`,'lbl-s halo','middle');
+  fadeAt(ann,900);
+  const [py,pm]=EDA.ppm_intl_peak.m.split('-').map(Number),pk=(py-2016)*12+pm-1;
+  const pkG=el('g',{},g);dot(pkG,x(pk),y(intl[pk]),COL.intl);
+  txt(pkG,x(pk),y(intl[pk])-14,`Peak <tspan class="b">${EDA.ppm_intl_peak.v}</tspan> · ${monthLabel(pk)}`,'lbl-s halo','middle');
+  fadeAt(pkG,2200);
+  const ends=el('g',{},g);
+  dot(ends,x(last),y(dom[last]),COL.dom);dot(ends,x(last),y(intl[last]),COL.intl);
+  txt(ends,X1+12,y(dom[last])+5,`Domestic ${EDA.ppm_last.domestic}`,'lbl-b');
+  txt(ends,X1+12,y(intl[last])+5,`International ${EDA.ppm_last.international}`,'lbl-b');
+  fadeAt(ends,2600);
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n:130-i0,xOf:k=>x(k+i0),
+    dots:k=>[{y:y(dom[k+i0]),c:COL.dom},{y:y(intl[k+i0]),c:COL.intl}],
+    lines:k=>[monthLabel(k+i0)+' (12-month)',`Domestic  ${dom[k+i0].toFixed(0)} per flight`,`Intl      ${intl[k+i0].toFixed(0)} per flight`]});
+};
+
+/* ============================================================
+   SLIDE 7 — Diwali shift + fog scatter
+   ============================================================ */
+function buildDiwali(svg){
+  svg.innerHTML='';
+  const W=553,X0=50,X1=540,Ytop=74,Y0=480,y=lin(-6,20,Y0,Ytop),g=el('g',{},svg),tip=makeTip(svg,W);
+  gridY(g,X0,X1,[-5,0,5,10,15,20],y,fmtSigned);
+  el('line',{x1:X0,x2:X1,y1:y(0),y2:y(0),stroke:'rgba(234,240,248,.45)'},g);
+  const cols={Oct:180,Nov:410},off={2017:0,2022:-1,2016:1,2019:-1,2024:1,2025:0,2018:0,2023:0};
+  Object.entries(cols).forEach(([m,cx])=>{
+    const rows=EDA.diwali.filter(r=>r.month===m),mean=EDA.diwali_mean[m];
+    txt(g,cx,Y0+32,`Diwali in ${m==='Oct'?'October':'November'}`,'lbl-b','middle');
+    txt(g,cx,Y0+54,`${rows.length} YEARS`,'lbl-m','middle');
+    const mg=el('g',{},g);
+    el('line',{x1:cx-38,x2:cx+38,y1:y(mean),y2:y(mean),stroke:'#EAF0F8','stroke-width':2},mg);
+    txt(mg,cx,Ytop-36,`${sgn(mean)}%`,'lbl-b','middle').style.fontSize='28px';txt(mg,cx,Ytop-12,'AVERAGE (WHITE LINE)','lbl-m','middle');
+    fadeAt(mg,1500);
+    rows.forEach((r,k)=>{
+      const o=off[r.year]??0,px=cx+o*28,py=y(r.dom),q=el('g',{},g);
+      dot(q,px,py,COL.dom,7);
+      txt(q,o<0?px-13:px+13,py+5,r.year,'lbl-s',o<0?'end':'start');
+      fadeAt(q,300+k*140);
+      const h=el('circle',{cx:px,cy:py,r:14,fill:'transparent'},svg);
+      markTip(h,tip,px,py,[`${r.year} · Diwali ${r.diwali}`,`Nov vs Oct  ${sgn(r.dom)}%`]);
+    });
+  });
+}
+function buildFog(svg){
+  svg.innerHTML='';
+  const W=553,X0=56,X1=536,Ytop=74,Y0=480,x=lin(100,520,X0,X1),y=lin(-3.5,2.5,Y0,Ytop),g=el('g',{},svg),tip=makeTip(svg,W);
+  gridY(g,X0,X1,[-3,-2,-1,0,1,2],y,fmtSigned);
+  el('line',{x1:X0,x2:X1,y1:y(0),y2:y(0),stroke:'rgba(234,240,248,.45)'},g);
+  [100,200,300,400,500].forEach(v=>txt(g,x(v),Y0+22,v,'ax','middle'));
+  txt(g,(X0+X1)/2,Y0+48,'FOG HOURS IN THE MONTH (VISIBILITY < 1 KM)','lbl-m','middle');
+  txt(g,X0-46,Ytop-34,'FLIGHTS VS EXPECTED, %','lbl-m');
+  const F=EDA.fog,mx=F.reduce((a,p)=>a+p.fog,0)/F.length,my=F.reduce((a,p)=>a+p.rem,0)/F.length;
+  const b=F.reduce((a,p)=>a+(p.fog-mx)*(p.rem-my),0)/F.reduce((a,p)=>a+(p.fog-mx)**2,0),a0=my-b*mx;
+  const fit=el('line',{x1:x(130),y1:y(a0+b*130),x2:x(500),y2:y(a0+b*500),stroke:COL.ink2,'stroke-width':2,'stroke-dasharray':'7 6'},g);
+  reveal(svg,[fit],x(130),x(500),1200,1500);
+  const named={'Jan 24':'Jan 2024','Jan 23':'Jan 2023'};
+  F.forEach((p,k)=>{
+    const px=x(p.fog),py=y(p.rem),q=el('g',{},g);dot(q,px,py,COL.dom,6.5);
+    if(named[p.m])txt(q,px+12,py+5,named[p.m],'lbl-s halo');
+    fadeAt(q,250+k*60);
+    const h=el('circle',{cx:px,cy:py,r:13,fill:'transparent'},svg);
+    markTip(h,tip,px,py,[`${p.m.replace(/(\w+) (\d+)/,'$1 20$2')}`,`${p.fog.toFixed(0)} fog hours`,`${sgn(p.rem,1)}% vs expected`]);
+  });
+}
+ENTER.s7=()=>{buildDiwali(document.getElementById('s7a'));buildFog(document.getElementById('s7b'));};
+
+/* ============================================================
+   SLIDE 8 — autocorrelation before / after the last difference
+   ============================================================ */
+function buildACF(svg,vals,band,notes){
+  svg.innerHTML='';
+  const W=553,X0=50,X1=540,Ytop=40,Y0=380,y=lin(-0.4,0.8,Y0,Ytop),g=el('g',{},svg),tip=makeTip(svg,W);
+  gridY(g,X0,X1,[-0.4,0,0.4,0.8],y,v=>v===0?'0':(v<0?'−':'')+Math.abs(v).toFixed(1));
+  el('rect',{x:X0,y:y(band),width:X1-X0,height:y(-band)-y(band),fill:'rgba(159,176,200,.13)'},g);
+  txt(g,X1,y(-band)+18,'95% BAND · NOISE','lbl-m','end');
+  el('line',{x1:X0,x2:X1,y1:y(0),y2:y(0),stroke:'rgba(234,240,248,.45)'},g);
+  const slot=(X1-X0)/vals.length,bw=14;
+  vals.forEach((v,i)=>{
+    const cx=X0+slot*(i+.5),out=Math.abs(v)>band;
+    const p=el('path',{d:'',fill:COL.cyan,'fill-opacity':out?1:.4},g);
+    tween(600,e=>p.setAttribute('d',barV(cx,y(0),y(0)+(y(v)-y(0))*e,bw)),200+i*45);
+    if([1,6,12,18].includes(i+1))txt(g,cx,Y0+22,i+1,'ax','middle');
+    const h=el('rect',{x:cx-slot/2,y:Ytop,width:slot,height:Y0-Ytop,fill:'transparent'},svg);
+    markTip(h,tip,cx,y(Math.max(v,0)),[`Lag ${i+1}`,`ACF ${v>=0?'':'−'}${Math.abs(v).toFixed(2)}`+(out?' · outside band':'')]);
+  });
+  txt(g,(X0+X1)/2,Y0+44,'LAG (MONTHS)','lbl-m','middle');
+  const nt=el('g',{},g);
+  txt(nt,X1,Ytop+8,notes[0],'lbl-b halo','end');txt(nt,X1,Ytop+31,notes[1],'lbl-s halo','end');
+  fadeAt(nt,1300);
+}
+ENTER.s8=()=>{
+  const out=EDA.acf_d12.findIndex(v=>Math.abs(v)<=EDA.band_d12);
+  buildACF(document.getElementById('s8a'),EDA.acf_d12,EDA.band_d12,[`Lags 1–${out} outside the band`,'→ trend still there: difference again']);
+  document.getElementById('s8b').innerHTML='';
+};
+STEP.s8={1:()=>buildACF(document.getElementById('s8b'),EDA.acf,EDA.acf_band,['Every lag inside the band','→ stationary: a simple SARIMA fits'])};
+
+
+/* ============================================================
+   SLIDES 9–14 — modelling. Data: data/processed/cv_results.csv, holdout_results.csv and
+   model_selection.json, scored with scripts/ts_lib.py (same MASE, coverage and DM code as the notebooks)
+   ============================================================ */
+const MOD={"lb":{"uc_B":{"mase":0.714,"c80":82.0,"c95":94.2},"lgbm":{"mase":0.744,"c80":91.9,"c95":98.8},"airline_B":{"mase":0.75,"c80":82.5,"c95":94.5},"sarima_auto_B":{"mase":0.751,"c80":82.2,"c95":94.4},"uc_B_events":{"mase":0.776,"c80":78.0,"c95":90.6},"ets_damped":{"mase":0.779,"c80":33.9,"c95":48.7},"hybrid_uc_lgbm":{"mase":0.796,"c80":79.0,"c95":90.6},"uc_B_llt":{"mase":0.801,"c80":83.2,"c95":94.3},"seasonal_naive":{"mase":0.904,"c80":82.0,"c95":96.7},"var":{"mase":0.968,"c80":65.1,"c95":84.3},"prophet_B":{"mase":0.984,"c80":40.3,"c95":67.3},"airline_A":{"mase":0.99,"c80":65.2,"c95":85.8},"airline_C":{"mase":1.037,"c80":100.0,"c95":100.0},"uc_A":{"mase":1.08,"c80":50.4,"c95":69.9},"prophet_A":{"mase":2.068,"c80":53.5,"c95":70.3}},"final":{"mase":0.692,"c80":88.3,"c95":96.9},"byh":{"seasonal_naive":[0.919,0.954,0.946,0.916,0.916,0.912,0.902,0.908,0.898,0.895,0.854,0.826],"ets_damped":[0.499,0.67,0.75,0.795,0.796,0.805,0.823,0.854,0.854,0.87,0.842,0.793],"airline_A":[0.414,0.582,0.699,0.783,0.84,0.909,0.974,1.066,1.207,1.363,1.486,1.561],"airline_B":[0.328,0.482,0.576,0.657,0.728,0.782,0.779,0.787,0.839,0.906,1.037,1.096],"var":[0.347,0.526,0.657,0.785,0.891,0.959,1.008,1.068,1.156,1.255,1.405,1.558],"uc_B":[0.319,0.461,0.561,0.643,0.701,0.735,0.729,0.75,0.791,0.855,0.973,1.047],"sarima_auto_B":[0.332,0.48,0.592,0.681,0.737,0.783,0.762,0.791,0.839,0.89,1.025,1.101],"lgbm":[0.378,0.564,0.697,0.722,0.725,0.813,0.747,0.876,0.895,0.848,0.732,0.932],"combo":[0.333,0.482,0.598,0.645,0.683,0.724,0.691,0.747,0.78,0.803,0.881,0.979]},"hyb_origins":["2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09"],"hyb_corr":[0.1,0.01,0.03,0.2,0.63,0.75,1.37,1.99,2.5,2.81,1.88,1.51,0.51,0.28,1.15,0.77,-0.1,-0.86,-0.46],"hyb_need":[-0.42,0.61,-0.27,-1.71,-1.32,-2.79,-3.11,-2.19,-3.5,-3.3,-4.8,-7.32,-7.93,-9.79,-3.97,-1.56,3.39,4.83,5.54],"uc_actual_k":[138.6,146.4,148.1,148.1,153.3,152.4,151.7,148.8,152.6,152.4,165.3,166.4,167.7,172.1,167.3,167.3,175.2,175.0,166.7,167.7,169.9,180.4,184.9,191.8,188.7,198.0,195.1,195.5,190.3,193.9,189.9,187.0,188.0,188.0,186.8,196.4,192.0,192.0,176.8,165.6,170.3,183.4,187.3,186.4,190.0,193.9,210.9,203.5,196.8,206.7,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,164.2,169.0,170.9,158.3,161.5,169.1,176.3,189.8,198.4,188.6,205.8,197.8,200.4,195.9,198.0,191.1,191.6,193.4,196.3,202.5,213.7,203.1,216.4,213.8,209.4,211.1,216.3,205.9,206.2,207.8,207.8,226.3,227.9,222.7,239.9,226.3,222.5,201.6,205.4,187.5,191.1,194.6,210.3],"uc_level_k":[136.3,138.9,145.4,149.3,154.2,152.9,157.5,156.5,158.0,155.2,160.4,159.5,164.9,163.2,164.4,168.7,176.4,175.4,173.3,176.3,176.1,183.5,179.6,183.7,185.8,187.6,191.9,196.9,192.0,194.1,197.5,196.5,194.9,191.3,181.5,187.9,189.1,181.7,173.9,166.8,172.0,183.4,195.0,195.8,197.0,197.3,204.6,194.6,194.2,195.3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,164.8,171.1,170.4,165.8,169.5,175.5,179.3,184.4,189.0,187.0,193.8,194.8,200.8,198.6,197.3,200.3,200.9,200.9,199.6,196.7,203.4,201.5,203.7,210.6,209.5,214.3,215.4,216.1,216.2,216.0,211.3,219.7,217.1,221.1,225.7,223.0,222.2,205.0,204.3,197.0,200.3,202.5,213.5],"uc_seas_pct":[1.67,5.34,1.8,-0.83,-0.57,-0.31,-3.72,-4.93,-3.44,-1.84,3.08,4.34,1.67,5.41,1.74,-0.79,-0.68,-0.21,-3.83,-4.86,-3.53,-1.7,2.95,4.46,1.57,5.54,1.69,-0.71,-0.88,-0.11,-3.88,-4.83,-3.54,-1.69,2.93,4.54,1.49,5.67,1.67,-0.73,-0.99,-0.03,-3.94,-4.82,-3.55,-1.75,3.08,4.56,1.34,5.79,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-0.37,-1.22,0.29,-4.5,-4.7,-3.68,-1.66,2.97,4.97,0.83,6.17,1.53,-0.16,-1.38,0.36,-4.6,-4.65,-3.74,-1.64,2.94,5.03,0.76,6.22,1.55,-0.05,-1.5,0.44,-4.71,-4.61,-3.81,-1.63,3.0,5.01,0.73,6.32,1.5,0.12,-1.67,0.54,-4.83,-4.57,-3.91,-1.51],"ho_lb":{"airline_B":{"mase":0.668,"mape":4.11,"c80":94.4,"c95":94.4},"uc_B":{"mase":0.749,"mape":4.61,"c80":94.4,"c95":94.4},"combo_ols":{"mase":0.768,"mape":4.66,"c80":94.4,"c95":94.4},"seasonal_naive":{"mase":0.833,"mape":4.94,"c80":88.9,"c95":94.4},"lgbm":{"mase":0.969,"mape":5.78,"c80":81.9,"c95":97.2},"uc_B_events":{"mase":1.324,"mape":8.56,"c80":55.6,"c95":80.6}},"ho_total":{"combo_ols":{"forecast":[6.6384,6.956,6.7313,6.4114,6.785,6.4483,6.5288,6.433,6.4077,6.4602,6.3834,6.7968],"lo80":[6.3661,6.5401,6.2264,5.8748,6.1698,5.8244,5.8598,5.7368,5.6843,5.729,5.6416,5.9574],"hi80":[6.9304,7.4101,7.2909,7.0141,7.4811,7.1605,7.2977,7.2385,7.2491,7.3111,7.2498,7.7861],"lo95":[6.2135,6.3164,5.943,5.5912,5.8278,5.5057,5.5206,5.3633,5.2904,5.2775,5.1884,5.4863],"hi95":[7.1113,7.6898,7.6608,7.3931,7.9481,7.6032,7.7762,7.7755,7.8226,7.9752,7.9226,8.4967]}},"ho_pe_total":{"combo_ols":[-9.06,-1.05,-6.88,-7.89,-3.1,-3.06,-8.89,-2.23,6.31,6.19,6.5,3.78],"uc_B":[-9.28,-0.33,-6.71,-7.24,-2.19,-1.32,-6.7,0.95,8.2,7.91,7.13,4.24],"uc_B_events":[-1.13,9.91,3.16,2.14,7.9,8.5,5.42,13.3,22.74,21.4,20.87,17.59]}};
+const MC={ucb:'#2AA8C4',air:'#9887EF',lgbm:'#E24D8B',fin:'#FFC233',ets:'#E07A3C',rej:'#E07A3C',naive:'#8193AB',act:'#2BC4BF',lvl:'#EAF0F8',dim:'#3A4A63'};
+function Pn(pts){let d='',pen=false;pts.forEach(p=>{if(!p||p[1]==null||!isFinite(p[1])){pen=false;return;}d+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);pen=true;});return d;}
+function spread(items,gap){items.sort((a,b)=>a.y-b.y);for(let i=1;i<items.length;i++)items[i].y=Math.max(items[i].y,items[i-1].y+gap);return items;}
+function barH(x0,yc,len,bh){if(len<0.5)return '';const r=Math.min(4,len),T=yc-bh/2,B=yc+bh/2,E=x0+len;return `M${x0} ${T}H${E-r}Q${E} ${T} ${E} ${T+r}V${B-r}Q${E} ${B} ${E-r} ${B}H${x0}Z`;}
+const HX=[[0,1],[2,3],[5,6],[8,9],[11,12]];
+
+/* line chart over 12 steps (horizons or months) with direct end labels and a crosshair */
+function hChart(svg,o){
+  svg.innerHTML='';
+  const {W,X0,X1,Ytop,Y0,ymin=0,ymax,grid,series,n=12,dur=1600,delay=200,gap=22,xt=HX,xlab='MONTHS AHEAD',small=false}=o;
+  const labelX=o.labelX??X1+12,fv=o.fv||(v=>v.toFixed(2));
+  const x=i=>X0+i*(X1-X0)/(n-1),y=lin(ymin,ymax,Y0,Ytop),g=el('g',{},svg);
+  gridY(g,X0,X1,grid,y,o.gfmt||(v=>v.toFixed(1)));
+  if(o.zero)el('line',{x1:X0,x2:X1,y1:y(0),y2:y(0),stroke:'rgba(234,240,248,.45)'},g);
+  xt.forEach(([i,s])=>txt(g,x(i),Y0+(small?19:23),s,'ax','middle'));
+  if(xlab)txt(g,(X0+X1)/2,Y0+(small?40:48),xlab,'lbl-m','middle');
+  const lines=series.map(s=>{const q=el('g',{},g);
+    el('path',{d:P(s.v.map((v,i)=>[x(i),y(v)])),fill:'none',stroke:s.c,'stroke-width':s.w||2.5,'stroke-dasharray':s.dash||'none','stroke-linejoin':'round','stroke-linecap':'round'},q);
+    if(s.dots!==false)s.v.forEach((v,i)=>dot(q,x(i),y(v),s.c,s.r||(small?3.5:4.5)));
+    return q;});
+  reveal(svg,lines,X0,X1,dur,delay,e=>e);
+  if(o.labels!==false){
+    const lg=el('g',{},g),sw=small?12:18;
+    spread(series.map(s=>({y:y(s.v[n-1])+6,s})),gap).forEach(t=>{
+      el('line',{x1:labelX,x2:labelX+sw,y1:t.y-6,y2:t.y-6,stroke:t.s.c,'stroke-width':(t.s.w||2.5)>3?4:3,'stroke-dasharray':t.s.dash?'4 3':'none'},lg);
+      txt(lg,labelX+sw+7,t.y,`${t.s.label} <tspan class="b">${fv(t.s.v[n-1])}</tspan>`,'lbl-s');});
+    fadeAt(lg,dur+delay);
+  }
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n,xOf:x,dots:i=>series.map(s=>({y:y(s.v[i]),c:s.c})),
+    lines:i=>[o.tipT?o.tipT(i):`${i+1} month${i?'s':''} ahead`,...series.map(s=>`${(s.short||s.label).padEnd(o.pad||10)} ${fv(s.v[i])}`)]});
+  return {x,y,g};
+}
+/* horizontal bars with rounded data ends, values at the end, per-bar tooltip */
+function hbars(svg,o){
+  svg.innerHTML='';
+  const {W,X0,X1,max,rows}=o,x=lin(0,max,X0,X1),g=el('g',{},svg),tip=makeTip(svg,W),top=o.top||40,pitch=o.pitch||44,bh=o.bh||20,d0=o.delay??300;
+  if(o.cap)txt(g,0,15,o.cap,'lbl-m');
+  const bottom=top+(rows.length-1)*pitch+bh;
+  (o.ticks||[]).forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:top-6,y2:bottom+4,class:'gridl'},g);txt(g,x(v),bottom+23,o.tf?o.tf(v):v,'ax','middle');});
+  rows.forEach((r,k)=>{
+    const yc=top+k*pitch+bh/2,len=x(Math.min(r.v,max))-X0;
+    txt(g,X0-12,yc+6,r.label,r.bold?'lbl-b':'lbl-s','end');
+    const p=el('path',{d:'',fill:r.c},g);
+    tween(800,e=>p.setAttribute('d',barH(X0,yc,len*e,bh)),d0+k*110);
+    fadeAt(txt(g,X0+len+8,yc+6,o.vf(r.v),'lbl-b'),d0+k*110+700);
+    const h=el('rect',{x:0,y:yc-pitch/2,width:W,height:pitch,fill:'transparent'},svg);
+    markTip(h,tip,X0+len,yc,[r.label,...(r.tip||[o.vf(r.v)])]);
+  });
+  if(o.target!=null){const q=el('g',{},g);
+    el('line',{x1:x(o.target),x2:x(o.target),y1:top-12,y2:bottom+4,stroke:'#EAF0F8','stroke-width':1.5,'stroke-dasharray':'4 4'},q);
+    txt(q,x(o.target),top-18,o.targetLabel,'lbl-m','middle');}
+  return {x,g};
+}
+/* ============================================================
+   SLIDE 9 — rolling-origin backtest diagram
+   ============================================================ */
+ENTER.m1=()=>{
+  const svg=document.getElementById('m1c');svg.innerHTML='';
+  const W=1146,X0=110,X1=1110,i0=75,i1=131,x=i=>X0+(i-i0)*(X1-X0)/(i1-i0),g=el('g',{},svg),tip=makeTip(svg,W);
+  const T0=44,PIT=17,HO=T0+18*PIT+30,top=24,bot=HO+12,ZS=118,ZE=130;
+  el('rect',{x:x(ZS),y:top,width:x(ZE)-x(ZS),height:bot-top,fill:'rgba(255,194,51,.07)'},g);
+  el('line',{x1:x(ZS),x2:x(ZS),y1:top-12,y2:bot+4,stroke:'rgba(234,240,248,.5)','stroke-dasharray':'4 4'},g);
+  txt(g,x(ZS)-12,top-2,'← BACKTEST · FORECASTS STOP AT OCT 2025','lbl-m','end');
+  txt(g,x(ZS)+12,top-2,'HOLDOUT →','lbl-m');
+  txt(g,X0-12,top-2,'START','lbl-m','end');
+  const zc=(x(ZS)+x(ZE))/2,zt=el('g',{},g);
+  txt(zt,zc,T0+40,'Scored once','lbl-b','middle');
+  txt(zt,zc,T0+63,'Nov 2025 – Oct 2026,','lbl-s','middle');
+  txt(zt,zc,T0+85,'after the model','lbl-s','middle');
+  txt(zt,zc,T0+107,'was frozen','lbl-s','middle');
+  fadeAt(zt,250+19*70+900);
+  [[75,'Apr 2022'],[84,'2023'],[96,'2024'],[108,'2025'],[120,'2026']].forEach(([i,s])=>{
+    el('line',{x1:x(i),x2:x(i),y1:bot+6,y2:bot+12,stroke:'rgba(159,176,200,.45)'},g);
+    txt(g,x(i),bot+30,s,'ax',i===75?'start':'middle');
+  });
+  const row=(k,o,ho)=>{
+    const yy=ho?HO:T0+k*PIT,end=ho?ZE:Math.min(o+12,117)+1,d=250+(ho?19*70+250:k*70),m=end-1-o;
+    const tr=el('rect',{x:x(75),y:yy-5,width:0,height:10,rx:2,fill:'rgba(159,176,200,.28)'},g);
+    const fc=el('rect',{x:x(o+1)+1,y:yy-5,width:0,height:10,rx:2,fill:ho?'#FFC233':'#2BC4BF'},g);
+    tween(420,e=>tr.setAttribute('width',Math.max(0,(x(o+1)-x(75)-1)*e)),d);
+    tween(380,e=>fc.setAttribute('width',Math.max(0,(x(end)-x(o+1)-1)*e)),d+380);
+    if(ho||k%6===0)txt(g,X0-12,yy+5,monthLabel(o),'ax','end');
+    const h=el('rect',{x:X0-96,y:yy-PIT/2,width:X1-X0+96,height:PIT,fill:'transparent'},svg);
+    markTip(h,tip,x(o+1),yy,[(ho?'Holdout · ':'')+`Start ${monthLabel(o)}`,`Train up to ${monthLabel(o)}`,`Forecast ${monthLabel(o+1)} – ${monthLabel(end-1)}`,`${m} month${m>1?'s':''} ahead`]);
+  };
+  for(let k=0;k<19;k++)row(k,98+k,false);
+  row(0,117,true);
+  const lt=el('g',{},g);
+  el('rect',{x:x(ZE)+2,y:HO-5,width:x(ZE+1)-x(ZE)-3,height:10,rx:2,fill:'none',stroke:'#FFC233','stroke-dasharray':'2 2'},lt);
+  txt(lt,X1,HO-14,'NEXT: LIVE TEST, NOV 2026','lbl-m','end');
+  fadeAt(lt,250+19*70+1300);
+};
+
+/* ============================================================
+   SLIDE 10 — baselines by horizon
+   ============================================================ */
+ENTER.m2=()=>{
+  const B=MOD.byh,A=B.airline_A[11],Bv=B.airline_B[11];
+  const r=hChart(document.getElementById('m2c'),{W:1146,X0:64,X1:800,Ytop:20,Y0:466,ymax:1.6,grid:[0,0.4,0.8,1.2,1.6],dur:1900,pad:11,
+    series:[{v:B.seasonal_naive,c:MC.naive,dash:'7 6',w:2,dots:false,label:'Seasonal naive',short:'Naive'},
+            {v:B.ets_damped,c:MC.ets,label:'ETS damped',short:'ETS'},
+            {v:B.airline_A,c:MC.air,dash:'6 5',label:'Airline, post-COVID only',short:'Airline A'},
+            {v:B.airline_B,c:MC.air,label:'Airline, all years',short:'Airline B'}]});
+  const a=el('g',{},r.g),xa=r.x(11)+22,y1=r.y(A)+22,y2=r.y(Bv)-20;
+  el('line',{x1:xa,x2:xa,y1,y2:y2-6,stroke:'#EAF0F8','stroke-width':1.5},a);
+  el('path',{d:`M${xa-5} ${y2-8}L${xa} ${y2}L${xa+5} ${y2-8}Z`,fill:'#EAF0F8'},a);
+  txt(a,xa+12,(y1+y2)/2-4,`<tspan class="b">−${Math.round((1-Bv/A)*100)}% error</tspan> at 12 months`,'lbl-s');
+  txt(a,xa+12,(y1+y2)/2+18,'by adding 2016–19','lbl-s');
+  fadeAt(a,2300);
+};
+
+/* ============================================================
+   SLIDE 11 — UC components of total passengers
+   ============================================================ */
+ENTER.m3=()=>{
+  const svg=document.getElementById('m3c');svg.innerHTML='';
+  const A=MOD.uc_actual_k,L=MOD.uc_level_k,S=MOD.uc_seas_pct,n=A.length;
+  const W=1146,X0=60,X1=1110,x=i=>X0+i*(X1-X0)/(n-1),g=el('g',{},svg);
+  const yA=lin(125,255,322,30),yS=lin(-6,6,512,404);
+  el('rect',{x:x(50),y:20,width:x(74)-x(50),height:500,fill:'rgba(159,176,200,.06)'},g);
+  txt(g,(x(50)+x(74))/2,200,'COVID','lbl-m','middle');txt(g,(x(50)+x(74))/2,220,'LEFT BLANK','lbl-m','middle');
+  gridY(g,X0,X1,[150,200,250],yA,v=>v);
+  gridY(g,X0,X1,[-5,5],yS,fmtSigned);
+  el('line',{x1:X0,x2:X1,y1:yS(0),y2:yS(0),stroke:'rgba(234,240,248,.45)'},g);txt(g,X0-10,yS(0)+4,'0','ax','end');
+  txt(g,X0,12,'PASSENGERS PER DAY, THOUSANDS','lbl-m');
+  txt(g,X0,386,'SEASONAL EFFECT, %','lbl-m');
+  txt(g,X1,386,'Allowed to drift every year, estimated as almost constant','lbl-s','end');
+  for(let k=0;k<10;k++)txt(g,x(k*12),540,2016+k,'ax','middle');
+  const la=el('path',{d:Pn(A.map((v,i)=>[x(i),v==null?null:yA(v)])),fill:'none',stroke:MC.act,'stroke-width':2,'stroke-linejoin':'round'},g);
+  const ll=el('path',{d:Pn(L.map((v,i)=>[x(i),v==null?null:yA(v)])),fill:'none',stroke:MC.lvl,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+  const ls=el('path',{d:Pn(S.map((v,i)=>[x(i),v==null?null:yS(v)])),fill:'none',stroke:MC.ucb,'stroke-width':2.2,'stroke-linejoin':'round'},g);
+  reveal(svg,[la,ll,ls],X0,X1,2600,250,e=>e);
+  const an=el('g',{},g);
+  txt(an,X1,yA(172),'The level follows the 2025 shocks','lbl-s halo','end');
+  txt(an,X1,yA(172)+22,'down: no rebound is assumed','lbl-s halo','end');
+  fadeAt(an,2900);
+  lineHover(svg,W,{X0,X1,Ytop:20,Y0:516,n,xOf:x,
+    dots:i=>[{y:A[i]==null?null:yA(A[i]),c:MC.act},{y:L[i]==null?null:yA(L[i]),c:MC.lvl},{y:S[i]==null?null:yS(S[i]),c:MC.ucb}],
+    lines:i=>A[i]==null?[monthLabel(i),'COVID: left blank']:[monthLabel(i),`Actual  ${A[i].toFixed(0)}k a day`,`Trend   ${L[i].toFixed(0)}k a day`,`Season  ${sgn(S[i],1)}%`]});
+};
+
+/* ============================================================
+   SLIDE 12 — rejected models, one proof each
+   ============================================================ */
+function buildHyb(svg){
+  svg.innerHTML='';
+  const W=504,X0=40,X1=500,C=MOD.hyb_corr,N=MOD.hyb_need,n=C.length,slot=(X1-X0)/n,y=lin(-11,7,122,26),g=el('g',{},svg),tip=makeTip(svg,W);
+  gridY(g,X0,X1,[-10,-5,5],y,fmtSigned);
+  el('line',{x1:X0,x2:X1,y1:y(0),y2:y(0),stroke:'rgba(234,240,248,.45)'},g);txt(g,X0-10,y(0)+4,'0','ax','end');
+  const cx=k=>X0+slot*(k+.5),lab=k=>{const [a,b]=MOD.hyb_origins[k].split('-').map(Number);return `${MON[b-1]} ${a}`;};
+  [[0],[12],[18]].forEach(([k])=>txt(g,cx(k),y(-11)+19,lab(k),'ax',k===18?'end':k?'middle':'start'));
+  txt(g,(X0+X1)/2,y(-11)+40,'FORECAST START MONTH','lbl-m','middle');
+  const lg=el('g',{},g);
+  el('rect',{x:X0,y:1,width:13,height:13,rx:2,fill:MC.rej},lg);txt(lg,X0+20,13,'Correction applied, %','lbl-s');
+  dot(lg,X0+238,8,MC.ucb,5);txt(lg,X0+250,13,'Needed','lbl-s');
+  C.forEach((v,k)=>{const p=el('path',{d:'',fill:MC.rej},g);tween(600,e=>p.setAttribute('d',barV(cx(k),y(0),y(0)+(y(v)-y(0))*e,12)),200+k*40);});
+  const nl=el('g',{},g);
+  el('path',{d:P(N.map((v,k)=>[cx(k),y(v)])),fill:'none',stroke:MC.ucb,'stroke-width':2},nl);
+  N.forEach((v,k)=>dot(nl,cx(k),y(v),MC.ucb,3.5));
+  reveal(svg,[nl],X0,X1,1400,500,e=>e);
+  C.forEach((v,k)=>{const h=el('rect',{x:cx(k)-slot/2,y:26,width:slot,height:96,fill:'transparent'},svg);
+    markTip(h,tip,cx(k),y(Math.max(v,N[k])),[`Start ${lab(k)}`,`Applied  ${sgn(v,1)}%`,`Needed   ${sgn(N[k],1)}%`]);});
+}
+const REJ=[
+  ['prophet_B','Prophet','fail','✕ LOSES TO NAIVE','Only 4 in 10 outcomes fell inside its 80% range'],
+  ['var','VAR (domestic ↔ international)','fail','✕ LOSES TO NAIVE','Domestic and international don’t lead each other'],
+  ['airline_C','Airline + COVID dummies','fail','✕ LOSES TO NAIVE','Four dummies can’t follow the collapse and recovery'],
+  ['uc_B_events','UC + event dummies','nb','✕ NOT BETTER','Right on the rebound, then about 20% too high'],
+  ['hybrid_uc_lgbm','Hybrid: UC + LightGBM','nb','✕ NOT BETTER','Learned “add 1–3%” just before 2025 needed the opposite'],
+  ['sarima_auto_B','Auto-SARIMA','nb','= NO GAIN','Picked almost the airline model: same error']];
+const RJMAX=1.2,RJW=520*0.82;
+(function buildRej(){
+  const ref=(v,cls,s)=>`<i class="rj-ref ${cls}" style="left:${(8+360+20+RJW*v/RJMAX).toFixed(1)}px"><span>${s} ${v.toFixed(2)}</span></i>`;
+  document.getElementById('rjRows').innerHTML=REJ.map(([k,name,cls,st,why])=>{
+    const v=MOD.lb[k].mase,w=Math.min(v,RJMAX)/RJMAX*82;
+    return `<div class="rj-row"><span class="n">${name}</span>`+
+      `<span class="bar"><i style="width:${w}%;background:${cls==='fail'?MC.rej:MC.dim}"></i><em style="left:calc(${w}% + 8px)">${v.toFixed(2)}</em></span>`+
+      `<span><span class="status ${cls}">${st}</span></span><span class="why">${why}</span></div>`;
+  }).join('')+ref(MOD.lb.uc_B.mase,'l','MAIN MODEL')+ref(MOD.lb.seasonal_naive.mase,'r','SAME MONTH LAST YEAR');
+})();
+const rjIn=(a,b)=>[...document.querySelectorAll('#rjRows .rj-row')].slice(a,b).forEach((r,k)=>later(()=>r.classList.add('in'),reduced?0:350+k*140));
+ENTER.m4=()=>{document.querySelectorAll('#rjRows .rj-row').forEach(r=>r.classList.remove('in'));rjIn(0,3);};
+STEP.m4={1:()=>rjIn(3,6)};
+
+/* ============================================================
+   SLIDE 13 — departures-board leaderboard + why combine
+   ============================================================ */
+const BOARD=[
+  ['combo_ols','Final: UC + LightGBM + airline','fin','★ FINAL',MC.fin],
+  ['uc_B','Unobserved components (UC)','mem','✓ IN FINAL',MC.ucb],
+  ['lgbm','LightGBM, global','mem','✓ IN FINAL',MC.lgbm],
+  ['airline_B','SARIMA airline','mem','✓ IN FINAL',MC.air],
+  ['sarima_auto_B','Auto-SARIMA (AICc)','nb','= NO GAIN',MC.dim],
+  ['uc_B_events','UC + event dummies','nb','✕ NOT BETTER',MC.dim],
+  ['ets_damped','ETS, damped trend','nb','✕ BAD INTERVALS',MC.dim],
+  ['hybrid_uc_lgbm','Hybrid: UC + ML on errors','nb','✕ NOT BETTER',MC.dim],
+  ['uc_B_llt','UC, stochastic slope','nb','✕ NOT BETTER',MC.dim],
+  ['seasonal_naive','Seasonal naive','bench','BENCHMARK',MC.naive]];
+const LOSERS=['var','prophet_B','airline_A','airline_C','uc_A','prophet_A'];
+const MBMAX=1.2;
+(function buildBoard(){
+  const box=document.getElementById('mbRows');
+  const lo=Math.min(...LOSERS.map(k=>MOD.lb[k].mase)),hi=Math.max(...LOSERS.map(k=>MOD.lb[k].mase)),lw=Math.min(lo,MBMAX)/MBMAX*100;
+  box.innerHTML=BOARD.map(([k,name,cls,st,c])=>{
+    const s=k==='combo_ols'?MOD.final:MOD.lb[k],w=Math.min(s.mase,MBMAX)/MBMAX*100;
+    const cov=k==='combo_ols'||k==='ets_damped'?`<span class="cov${s.c80<60?' bad':''}">${Math.round(s.c80)}%</span>`:'<span class="cov"></span>';
+    return `<div class="mb-row ${cls==='fin'?'final':cls==='mem'?'mem':''}"><span class="n">${name}</span>`+
+      `<span class="bar"><i style="width:${w}%;background:${c}"></i><em style="left:calc(${w}% + 8px)">${s.mase.toFixed(2)}</em></span>`+
+      `${cov}<span><span class="status ${cls}">${st}</span></span></div>`;
+  }).join('')+
+    `<div class="mb-row grp"><span class="n">${LOSERS.length} more: VAR, Prophet, variants</span>`+
+    `<span class="bar"><i style="width:${lw}%;background:${MC.dim}"></i><em style="left:calc(${lw}% + 8px)">${lo.toFixed(2)}–${hi.toFixed(2)}</em></span>`+
+    `<span class="cov"></span><span><span class="status fail">✕ LOSE TO NAIVE</span></span></div>`+
+    '<i class="mb-naive" id="mbNaive"></i>';
+})();
+ENTER.m5=()=>{
+  const box=document.getElementById('mbRows'),rows=[...box.querySelectorAll('.mb-row')],bw=box.clientWidth-16-290-110-180-42;
+  document.getElementById('mbNaive').style.left=(8+290+14+bw*MOD.lb.seasonal_naive.mase/MBMAX)+'px';
+  rows.forEach(r=>r.classList.remove('in'));
+  rows.forEach((r,k)=>later(()=>r.classList.add('in'),reduced?0:450+k*90));
+  document.getElementById('m5c').innerHTML='';
+};
+STEP.m5={1:()=>{
+  const B=MOD.byh;
+  hChart(document.getElementById('m5c'),{W:706,X0:46,X1:500,labelX:514,Ytop:16,Y0:300,ymax:1.2,grid:[0,0.4,0.8,1.2],dur:1500,delay:250,pad:12,
+    series:[{v:B.seasonal_naive,c:MC.naive,dash:'7 6',w:2,dots:false,label:'Naive'},
+            {v:B.airline_B,c:MC.air,label:'Airline'},
+            {v:B.uc_B,c:MC.ucb,label:'UC'},
+            {v:B.lgbm,c:MC.lgbm,label:'LightGBM'},
+            {v:B.combo,c:MC.fin,w:3.5,r:5,label:'Combination'}]});
+}};
+
+/* ============================================================
+   SLIDE 14 — the holdout year
+   ============================================================ */
+ENTER.m6=()=>{
+  const svg=document.getElementById('m6c');svg.innerHTML='';document.getElementById('m6b').innerHTML='';
+  const F=MOD.ho_total.combo_ols,pe=MOD.ho_pe_total.combo_ols,i0=100,io=117,iE=129;
+  const W=1146,X0=60,X1=950,Ytop=34,Y0=424,x=i=>X0+(i-i0)*(X1-X0)/(iE-i0);
+  const all=[...PAX_TOTAL.slice(i0,iE+1),...F.lo80,...F.hi80],ymin=Math.floor(Math.min(...all)*2)/2,ymax=Math.ceil(Math.max(...all)*2)/2;
+  const y=lin(ymin,ymax,Y0,Ytop),g=el('g',{},svg),grid=[];for(let v=Math.ceil(ymin);v<=ymax;v+=0.5)grid.push(v);
+  el('rect',{x:x(io),y:Ytop-8,width:X1-x(io)+8,height:Y0-Ytop+8,fill:'rgba(255,194,51,.04)'},g);
+  gridY(g,X0,X1,grid,y,v=>v.toFixed(1));
+  [[100,'May 2024'],[108,'Jan 2025'],[114,'Jul 2025'],[120,'Jan 2026'],[126,'Jul 2026']].forEach(([i,s])=>txt(g,x(i),Y0+24,s,'ax','middle'));
+  el('line',{x1:x(io),x2:x(io),y1:Ytop-16,y2:Y0,stroke:'rgba(234,240,248,.5)','stroke-dasharray':'4 4'},g);
+  txt(g,x(io)+10,Ytop-10,'FORECAST MADE · OCT 2025 →','lbl-m');
+  const a0=PAX_TOTAL[io],fx=k=>x(io+1+k);
+  const band=(lo,hi,fill)=>el('path',{d:P([[x(io),y(a0)],...hi.map((v,k)=>[fx(k),y(v)]),...lo.map((v,k)=>[fx(k),y(v)]).reverse()])+'Z',fill},g);
+  const b80=band(F.lo80,F.hi80,'rgba(255,194,51,.30)');
+  const fl=el('g',{},g);
+  el('path',{d:P([[x(io),y(a0)],...F.forecast.map((v,k)=>[fx(k),y(v)])]),fill:'none',stroke:MC.fin,'stroke-width':2.5,'stroke-dasharray':'8 6'},fl);
+  F.forecast.forEach((v,k)=>dot(fl,fx(k),y(v),MC.fin,4));
+  const hist=el('path',{d:P(PAX_TOTAL.slice(i0,io+1).map((v,k)=>[x(i0+k),y(v)])),fill:'none',stroke:MC.act,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+  const ho=el('g',{},g);
+  el('path',{d:P(PAX_TOTAL.slice(io,iE+1).map((v,k)=>[x(io+k),y(v)])),fill:'none',stroke:MC.act,'stroke-width':2.5,'stroke-linejoin':'round'},ho);
+  PAX_TOTAL.slice(io+1,iE+1).forEach((v,k)=>dot(ho,fx(k),y(v),MC.act,4.5));
+  reveal(svg,[hist],X0,x(io),1100,250,e=>e);
+  reveal(svg,[b80,fl],x(io),X1,1100,1400,e=>e);
+  reveal(svg,[ho],x(io),X1,1500,2700,e=>e);
+  const ends=el('g',{},g);
+  spread([{y:y(PAX_TOTAL[iE])+6,s:`Actual <tspan class="b">${PAX_TOTAL[iE].toFixed(2)}M</tspan>`},{y:y(F.forecast[11])+6,s:`Forecast <tspan class="b">${F.forecast[11].toFixed(2)}M</tspan>`}],24)
+    .forEach(t=>txt(ends,X1+14,t.y,t.s,'lbl-s'));
+  fadeAt(ends,4200);
+  // what went wrong, by phase
+  const ph=el('g',{},g),half=(X1-X0)/(iE-i0)/2,PS=488;
+  const low=pe.slice(0,7).map(Math.abs),high=pe.slice(8);
+  el('rect',{x:fx(0)-half+2,y:PS,width:fx(6)-fx(0)+2*half-4,height:10,rx:3,fill:'#A7B6CC'},ph);
+  txt(ph,fx(0)-half+2,PS-10,`<tspan class="b">Too low by ${Math.round(Math.min(...low))}–${Math.round(Math.max(...low))}%</tspan>: rebound after the runway and T2 reopened`,'lbl-s');
+  el('rect',{x:fx(8)-half+2,y:PS+52,width:fx(11)-fx(8)+2*half-4,height:10,rx:3,fill:'#A7B6CC'},ph);
+  txt(ph,fx(11)+half-2,PS+42,`<tspan class="b">Too high by ${Math.round(Math.min(...high))}–${Math.round(Math.max(...high))}%</tspan>: after Noida airport opened (Jun 2026)`,'lbl-s','end');
+  fadeAt(ph,4400);
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n:iE-i0+1,xOf:k=>x(i0+k),
+    dots:k=>{const i=i0+k,d=[{y:y(PAX_TOTAL[i]),c:MC.act}];if(i>io)d.push({y:y(F.forecast[i-io-1]),c:MC.fin});return d;},
+    lines:k=>{const i=i0+k,L=[monthLabel(i),`Actual    ${PAX_TOTAL[i].toFixed(2)}M`];
+      if(i>io){const j=i-io-1;L.push(`Forecast  ${F.forecast[j].toFixed(2)}M (${sgn(pe[j],1)}%)`,`80% range ${F.lo80[j].toFixed(2)}–${F.hi80[j].toFixed(2)}M`);}return L;}});
+};
+STEP.m6={1:()=>{
+  const H=MOD.ho_lb;
+  hbars(document.getElementById('m6b'),{W:412,X0:112,X1:340,max:1.5,top:42,pitch:32,bh:17,cap:'MASE · ONE START MONTH (OCT 2025)',delay:350,
+    rows:[{label:'Airline',v:H.airline_B.mase,c:MC.air},{label:'UC',v:H.uc_B.mase,c:MC.ucb},{label:'Final',v:H.combo_ols.mase,c:MC.fin,bold:true},
+          {label:'Naive',v:H.seasonal_naive.mase,c:MC.naive},{label:'LightGBM',v:H.lgbm.mase,c:MC.lgbm},{label:'UC + events',v:H.uc_B_events.mase,c:MC.rej}],
+    ticks:[0,0.5,1,1.5],tf:v=>v.toFixed(1),vf:v=>v.toFixed(2)});
+}};
+
+/* ============================================================
+   SLIDES 16–20 — final forecasts. Data: forecasts_monthly.csv (combo_ols),
+   forecasts_freight_monthly.csv (uc_F_mint), capacity_scenarios.csv,
+   counterfactual_summary.csv and igi_monthly.csv
+   ============================================================ */
+const FIN={"F":{"total":{"median":[6.806,7.022,6.973,6.601,6.887,6.568,6.663,6.483,6.34,6.398,6.373,6.795,7.077,7.304],"lo80":[6.498,6.576,6.432,6.022,6.237,5.92,5.959,5.76,5.612,5.66,5.621,5.954,6.047,6.193],"hi80":[7.14,7.514,7.579,7.256,7.629,7.314,7.48,7.325,7.191,7.263,7.256,7.788,8.33,8.663],"lo95":[6.326,6.342,6.131,5.729,5.887,5.586,5.607,5.375,5.214,5.206,5.17,5.478,5.543,5.652],"hi95":[7.347,7.807,7.974,7.651,8.112,7.778,7.978,7.881,7.777,7.934,7.928,8.507,9.131,9.548]},"domestic":{"median":[4.84,4.935,4.879,4.703,4.938,4.736,4.856,4.642,4.485,4.557,4.523,4.831,5.004,5.094],"lo80":[4.585,4.572,4.442,4.23,4.405,4.202,4.271,4.05,3.893,3.953,3.908,4.144,4.155,4.187],"hi80":[5.112,5.33,5.362,5.232,5.539,5.343,5.525,5.324,5.169,5.256,5.236,5.633,6.029,6.196],"lo95":[4.449,4.395,4.216,4.006,4.135,3.944,3.996,3.756,3.594,3.609,3.569,3.785,3.775,3.788],"hi95":[5.279,5.561,5.669,5.546,5.926,5.719,5.935,5.771,5.63,5.791,5.769,6.206,6.685,6.906]},"international":{"median":[1.967,2.086,2.095,1.898,1.949,1.832,1.807,1.84,1.856,1.841,1.85,1.964,2.072,2.21],"lo80":[1.881,1.953,1.93,1.728,1.761,1.647,1.611,1.631,1.638,1.625,1.628,1.717,1.772,1.875],"hi80":[2.055,2.226,2.27,2.081,2.154,2.034,2.023,2.073,2.097,2.082,2.098,2.242,2.414,2.593],"lo95":[1.832,1.885,1.84,1.642,1.66,1.551,1.512,1.519,1.521,1.491,1.495,1.576,1.627,1.714],"hi95":[2.113,2.311,2.388,2.194,2.29,2.164,2.159,2.231,2.267,2.275,2.292,2.449,2.642,2.851]}},"board":{"passengers_total":{"last":80572298,"next":80241529,"pct":-0.4},"passengers_domestic":{"last":58707051,"next":57178652,"pct":-2.6},"passengers_international":{"last":21865247,"next":23062877,"pct":5.5},"aircraft_movements_total":{"last":489966,"next":492352,"pct":0.5},"aircraft_movements_domestic":{"last":368446,"next":361850,"pct":-1.8},"aircraft_movements_international":{"last":121520,"next":130503,"pct":7.4},"freight_tonnes_total":{"last":1238833,"next":1338325,"pct":8.0},"freight_tonnes_domestic":{"last":417712,"next":396400,"pct":-5.1},"freight_tonnes_international":{"last":821121,"next":941926,"pct":14.7}},"hist":{"pax_m":[57.7,65.7,69.2,67.3,22.6,39.3,65.3,73.7,79.3,78.7],"term":[62.8,72.3,71.7,77.0,42.0,59.8,75.1,79.0,87.6,90.7],"rw":[57.6,63.6,64.6,67.2,47.8,59.0,61.8,63.1,66.8,70.8]},"est":{"term":86.3,"rw":70.6,"pax_m":79.4},"sc":{"Baseline":{"term":{"v":[87.9,91.6,95.5,99.6,103.9,108.3,113.0,117.8],"lo":[86.1,85.7,85.2,84.8,84.3,83.9,83.5,83.0],"hi":[89.6,98.1,107.4,117.5,128.6,140.8,154.1,168.7]},"rw":{"v":[70.3,72.4,74.5,76.8,79.1,81.4,83.9,86.4],"lo":[69.1,68.5,67.9,67.2,66.6,66.0,65.4,64.8],"hi":[71.5,76.6,82.1,88.0,94.3,101.1,108.4,116.1]},"pax_m":{"v":[81.9,85.2,88.8,92.6,96.8,100.7,105.0,109.5],"lo":[80.3,79.6,79.2,78.8,78.6,78.0,77.6,77.2],"hi":[83.6,91.2,99.8,109.2,119.9,130.9,143.2,156.8]}},"Recovery":{"term":{"v":[88.4,93.7,99.3,105.2,111.4,118.1,125.1,132.5],"lo":[87.0,88.5,90.1,91.8,93.4,95.1,96.8,98.6],"hi":[90.0,99.3,109.6,121.0,133.6,147.5,162.8,179.7]},"rw":{"v":[70.6,73.6,76.6,79.8,83.2,86.7,90.3,94.1],"lo":[69.7,70.4,71.1,71.8,72.5,73.2,73.9,74.7],"hi":[71.6,77.0,82.9,89.2,96.0,103.3,111.2,119.6]},"pax_m":{"v":[82.4,87.1,92.3,97.8,103.8,109.7,116.3,123.2],"lo":[81.1,82.3,83.8,85.3,87.1,88.4,90.0,91.6],"hi":[83.9,92.3,101.9,112.5,124.5,137.1,151.4,167.1]}},"Damped":{"term":{"v":[87.5,89.2,89.8,90.1,90.2,90.2,90.2,90.3],"lo":[86.2,86.0,85.9,85.9,85.8,85.8,85.8,85.8],"hi":[89.0,92.5,94.0,94.6,94.8,94.9,95.0,95.0]},"rw":{"v":[70.1,71.0,71.4,71.5,71.6,71.6,71.6,71.6],"lo":[69.2,68.9,68.8,68.8,68.7,68.7,68.7,68.7],"hi":[71.1,73.2,74.1,74.5,74.6,74.7,74.7,74.7]},"pax_m":{"v":[81.6,82.9,83.5,83.7,84.1,83.9,83.9,83.9],"lo":[80.3,79.9,79.8,79.8,80.0,79.8,79.8,79.8],"hi":[82.9,86.0,87.4,87.9,88.4,88.3,88.3,88.3]}},"Noida diversion":{"term":{"v":[87.9,91.9,96.0,100.3,104.8,109.5,114.5,119.6],"lo":[86.8,88.0,89.2,90.4,91.6,92.9,94.1,95.4],"hi":[89.1,96.1,103.6,111.8,120.6,130.1,140.4,151.5]},"rw":{"v":[70.3,72.6,74.9,77.3,79.8,82.3,85.0,87.7],"lo":[69.6,70.1,70.6,71.1,71.6,72.1,72.7,73.2],"hi":[71.1,75.3,79.7,84.4,89.4,94.7,100.4,106.5]},"pax_m":{"v":[82.0,85.4,89.2,93.2,97.7,101.8,106.4,111.2],"lo":[80.9,81.8,82.9,84.0,85.4,86.3,87.5,88.7],"hi":[83.0,89.3,96.3,103.9,112.4,120.9,130.5,140.8]}},"Airspace normalises":{"term":{"v":[91.1,96.5,102.3,108.3,114.7,121.6,128.8,136.4],"lo":[89.6,91.2,92.9,94.5,96.2,98.0,99.7,101.5],"hi":[92.7,102.3,112.9,124.6,137.5,151.8,167.6,184.9]},"rw":{"v":[71.2,74.2,77.3,80.6,83.9,87.5,91.1,94.9],"lo":[70.3,71.0,71.7,72.4,73.1,73.9,74.6,75.3],"hi":[72.2,77.7,83.6,90.0,96.9,104.3,112.2,120.8]},"pax_m":{"v":[84.9,89.7,95.1,100.7,107.0,113.0,119.7,126.8],"lo":[83.5,84.8,86.3,87.9,89.7,91.1,92.7,94.4],"hi":[86.4,95.1,105.0,115.8,128.2,141.1,155.8,171.9]}}},"cf":{"ets_damped_jet":{"lost":92.24,"lo":74.68,"hi":112.33,"old_g":1.2,"adj_g":7.24,"pct":96},"airline_jet":{"lost":105.45,"lo":83.24,"hi":131.62,"old_g":9.8,"adj_g":7.99,"pct":58},"uc_jet":{"lost":105.66,"lo":83.74,"hi":131.48,"old_g":10.8,"adj_g":7.56,"pct":57},"ets_jet":{"lost":108.68,"lo":88.37,"hi":132.01,"old_g":13.5,"adj_g":7.48,"pct":50}},"y2019":68.5};
+const FYL=k=>{const y=2016+k;return `FY${y}-${String((y+1)%100).padStart(2,'0')}`;};
+function niceGrid(lo,hi){
+  for(const s of [0.1,0.2,0.25,0.5,1]){const a=Math.floor(lo/s)*s,b=Math.ceil(hi/s)*s;if((b-a)/s<=7)return {a,b,s};}
+  return {a:Math.floor(lo),b:Math.ceil(hi),s:1};
+}
+// flat-topped bar, for a solid part under a lighter range part
+const rectV=(cx,base,end,bw)=>Math.abs(end-base)<0.5?'':`M${cx-bw/2} ${base}V${end}H${cx+bw/2}V${base}Z`;
+
+/* ---------- SLIDE 16 — monthly forecast with ranges ---------- */
+let f1seg='total';
+function buildFc(svg,seg,dur){
+  svg.innerHTML='';
+  const H={total:PAX_TOTAL,domestic:PAX_DOM,international:PAX_INTL}[seg],F=FIN.F[seg],B=FIN.board['passengers_'+seg];
+  const i0=84,io=129,iE=143,W=1146,X0=60,X1=1110,Ytop=34,Y0=420,x=i=>X0+(i-i0)*(X1-X0)/(iE-i0),half=(X1-X0)/(iE-i0)/2;
+  const hv=H.slice(i0,io+1),{a,b,s}=niceGrid(Math.min(...hv,...F.lo80),Math.max(...hv,...F.hi80));
+  const y=lin(a,b,Y0,Ytop),g=el('g',{},svg),grid=[];for(let v=a;v<=b+1e-9;v+=s)grid.push(+v.toFixed(2));
+  el('rect',{x:x(io),y:Ytop-8,width:X1-x(io)+8,height:Y0-Ytop+8,fill:'rgba(255,194,51,.04)'},g);
+  gridY(g,X0,X1,grid,y,v=>v.toFixed(s===0.25?2:1));
+  [[84,'2023'],[96,'2024'],[108,'2025'],[120,'2026'],[132,'2027']].forEach(([i,t])=>txt(g,x(i),Y0+24,t,'ax','middle'));
+  el('line',{x1:x(io),x2:x(io),y1:Ytop-16,y2:Y0,stroke:'rgba(234,240,248,.5)','stroke-dasharray':'4 4'},g);
+  txt(g,x(io)+10,Ytop-10,'FORECAST FROM NOV 2026 →','lbl-m');
+  el('line',{x1:x(125),x2:x(125),y1:Ytop,y2:Y0,stroke:'rgba(234,240,248,.32)','stroke-dasharray':'2 4'},g);
+  txt(g,x(125)-8,Y0-12,'NOIDA OPENS','lbl-m','end');
+  const a0=H[io],fx=k=>x(io+1+k);
+  const band=(lo,hi,fill)=>el('path',{d:P([[x(io),y(a0)],...hi.map((v,k)=>[fx(k),y(v)]),...lo.map((v,k)=>[fx(k),y(v)]).reverse()])+'Z',fill},g);
+  const b80=band(F.lo80,F.hi80,'rgba(255,194,51,.30)');
+  const fl=el('g',{},g);
+  el('path',{d:P([[x(io),y(a0)],...F.median.map((v,k)=>[fx(k),y(v)])]),fill:'none',stroke:MC.fin,'stroke-width':2.5,'stroke-dasharray':'8 6'},fl);
+  F.median.forEach((v,k)=>dot(fl,fx(k),y(v),MC.fin,4));
+  const hist=el('g',{},g);
+  el('path',{d:P(hv.map((v,k)=>[x(i0+k),y(v)])),fill:'none',stroke:MC.act,'stroke-width':2.5,'stroke-linejoin':'round'},hist);
+  hv.forEach((v,k)=>dot(hist,x(i0+k),y(v),MC.act,3.5));
+  const t1=dur*0.55,t2=dur*0.45;
+  reveal(svg,[hist],X0,x(io),t1,200,e=>e);
+  reveal(svg,[b80,fl],x(io),X1,t2,200+t1,e=>e);
+  // last 12 vs next 12 months, under the axis
+  const PS=Y0+62,xm=x(io)+half,br=el('g',{},g);
+  el('rect',{x:x(118)-half+2,y:PS,width:xm-(x(118)-half)-4,height:8,rx:3,fill:MC.act},br);
+  el('rect',{x:xm+2,y:PS,width:x(141)+half-xm-4,height:8,rx:3,fill:MC.fin},br);
+  txt(br,xm-12,PS-11,`Last 12 months <tspan class="b">${(B.last/1e6).toFixed(1)}M</tspan>`,'lbl-s','end');
+  txt(br,xm+12,PS-11,`Next 12 <tspan class="b">${(B.next/1e6).toFixed(1)}M</tspan> (${sgn(B.pct,1)}%)`,'lbl-s');
+  fadeAt(br,200+dur);
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n:iE-i0+1,xOf:k=>x(i0+k),
+    dots:k=>{const i=i0+k;return i<=io?[{y:y(H[i]),c:MC.act}]:[{y:y(F.median[i-io-1]),c:MC.fin}];},
+    lines:k=>{const i=i0+k;if(i<=io)return [monthLabel(i),`Actual    ${H[i].toFixed(2)}M`];
+      const j=i-io-1;return [monthLabel(i),`Forecast  ${F.median[j].toFixed(2)}M`,`80% range ${F.lo80[j].toFixed(2)}–${F.hi80[j].toFixed(2)}M`,`95% range ${F.lo95[j].toFixed(2)}–${F.hi95[j].toFixed(2)}M`];}});
+}
+document.querySelectorAll('#f1chips .chip').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();b.blur();
+  document.querySelectorAll('#f1chips .chip').forEach(c=>c.classList.toggle('on',c===b));
+  f1seg=b.dataset.seg;buildFc(document.getElementById('f1c'),f1seg,1300);
+}));
+ENTER.f1=()=>{
+  f1seg='total';document.querySelectorAll('#f1chips .chip').forEach(c=>c.classList.toggle('on',c.dataset.seg==='total'));
+  buildFc(document.getElementById('f1c'),'total',2600);
+};
+
+/* ---------- SLIDE 17 — forecast board, last 12 vs next 12 months ---------- */
+const FBZ=220,FBK=24;
+(function buildFb(){
+  const G=[['passengers','PASSENGERS','5.0%',false,v=>(v/1e6).toFixed(1)+'M'],
+           ['aircraft_movements','FLIGHTS','4.3%',false,v=>Math.round(v/1e3)+'k'],
+           ['freight_tonnes','FREIGHT','10.5%',true,v=>fmt(Math.round(v/1e3),0)+'k t']];
+  const S=[['total','Total','#EAF0F8'],['domestic','Domestic',COL.dom],['international','International',COL.intl]];
+  document.getElementById('fbRows').innerHTML=G.map(([k,name,err,bad,f],gi)=>S.map(([s,lab,c],r)=>{
+    const d=FIN.board[`${k}_${s}`],w=Math.abs(d.pct)*FBK,v=`${sgn(d.pct,1)}%`;
+    const head=r===0?`<span class="g">${name}</span>`:r===1?`<span class="herr${bad?' bad':''}">${bad?'✕ ':''}${err} holdout error</span>`:'<span></span>';
+    const bar=d.pct<0?`<b style="left:${FBZ-w}px;width:${w}px;background:${c};border-radius:4px 0 0 4px;transform-origin:right center"></b><em style="right:calc(100% - ${FBZ-w-8}px)">${v}</em>`
+                     :`<b style="left:${FBZ}px;width:${w}px;background:${c};border-radius:0 4px 4px 0;transform-origin:left center"></b><em style="left:${FBZ+w+8}px">${v}</em>`;
+    return `<div class="fb-row${r===0?' tot':''}${r===0&&gi?' top':''}" title="${name.charAt(0)+name.slice(1).toLowerCase()}, ${lab.toLowerCase()} · last 12 months ${f(d.last)} · next 12 months ${f(d.next)}">${head}<span class="seg"><i style="background:${c}"></i>${lab}</span>`+
+      `<span class="chg"><i class="z" style="left:${FBZ}px"></i>${bar}</span></div>`;
+  }).join('')).join('');
+})();
+ENTER.f2=()=>{
+  const rows=[...document.querySelectorAll('#fbRows .fb-row')];
+  rows.forEach(r=>r.classList.remove('in'));
+  rows.forEach((r,k)=>later(()=>r.classList.add('in'),reduced?0:450+k*90));
+};
+
+/* ---------- SLIDE 18 — busiest month vs capacity, by scenario ---------- */
+const SCN={'Baseline':['Baseline','the model’s trend, 4.4% a year domestic and 4.3% international'],
+  'Recovery':['Recovery','2025–26 shocks removed: 6.3% domestic, 5.6% international'],
+  'Damped':['Damped','Baseline growth, halving every 9 months'],
+  'Noida diversion':['Noida diversion','Noida takes a third of domestic growth'],
+  'Airspace normalises':['Airspace normalises','Recovery growth plus a 10.6% international step from FY2027-28']};
+const CAPC={term:'#2BC4BF',rw:'#9887EF'};
+let f3sc='Baseline';
+function buildCap(svg,sc,dur,quick){
+  svg.innerHTML='';
+  const S=FIN.sc[sc],H=FIN.hist,E=FIN.est,n=19,W=1146,X0=64,X1=930,Ytop=30,Y0=430;
+  const x=k=>X0+k*(X1-X0)/(n-1),y=lin(40,150,Y0,Ytop);
+  const defs=el('defs',{},svg),cid='capclip'+(++clipN);
+  el('rect',{x:X0-4,y:Ytop,width:X1-X0+8,height:Y0-Ytop},el('clipPath',{id:cid},defs));
+  const g=el('g',{},svg);
+  el('rect',{x:x(9),y:Ytop-8,width:X1-x(9)+8,height:Y0-Ytop+8,fill:'rgba(255,194,51,.04)'},g);
+  gridY(g,X0,X1,[50,75,125,150],y,v=>v+'%');
+  el('line',{x1:X0,x2:X1,y1:y(100),y2:y(100),stroke:'#EAF0F8','stroke-width':1.5,opacity:.8},g);
+  txt(g,X0-10,y(100)+4,'100%','ax','end');
+  txt(g,X0+8,y(100)-9,'CAPACITY','lbl-m');
+  [0,3,6,9,12,15,18].forEach(k=>txt(g,x(k),Y0+24,FYL(k),'ax','middle'));
+  el('line',{x1:x(9),x2:x(9),y1:Ytop-16,y2:Y0,stroke:'rgba(234,240,248,.5)','stroke-dasharray':'4 4'},g);
+  txt(g,x(9)+10,Ytop-10,'ESTIMATE, THEN SCENARIO →','lbl-m');
+  const bandG=el('g',{},g),inner=el('g',{'clip-path':`url(#${cid})`},bandG),histG=el('g',{},g),lineG=el('g',{},g);
+  ['rw','term'].forEach(key=>{
+    const c=CAPC[key],h=H[key],lo=[E[key],...S[key].lo],hi=[E[key],...S[key].hi],f=[h[9],E[key],...S[key].v];
+    el('path',{d:P([...hi.map((v,j)=>[x(10+j),y(v)]),...lo.map((v,j)=>[x(10+j),y(v)]).reverse()])+'Z',fill:c,'fill-opacity':.16},inner);
+    el('path',{d:P(h.map((v,k)=>[x(k),y(v)])),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},histG);
+    h.forEach((v,k)=>dot(histG,x(k),y(v),c,4));
+    el('path',{d:P(f.map((v,j)=>[x(9+j),y(v)])),fill:'none',stroke:c,'stroke-width':3,'stroke-dasharray':'8 6','stroke-linejoin':'round'},lineG);
+    f.slice(1).forEach((v,j)=>dot(lineG,x(10+j),y(v),c,4));
+  });
+  const d0=quick?0:250,t1=quick?0:dur*0.45,t2=quick?dur:dur*0.55;
+  if(!quick)reveal(svg,[histG],X0,x(9),t1,d0,e=>e);
+  reveal(svg,[bandG,lineG],x(9),X1,t2,d0+t1,e=>e);
+  // where the terminal's busiest month first reaches capacity
+  const T=[...H.term,E.term,...S.term.v],kc=T.findIndex((v,k)=>k>10&&v>=100);
+  if(kc>0){const m=el('g',{},g);
+    el('circle',{cx:x(kc),cy:y(T[kc]),r:11,fill:'none',stroke:'#EAF0F8','stroke-width':2},m);
+    txt(m,x(kc)-16,y(T[kc])-16,`Full · ${FYL(kc)}`,'lbl-b halo','end');
+    fadeAt(m,d0+t1+t2);}
+  const ends=el('g',{},g);
+  spread([{y:y(S.term.v[7])+6,s:`Terminal <tspan class="b">${Math.round(S.term.v[7])}%</tspan>`,c:CAPC.term},
+          {y:y(S.rw.v[7])+6,s:`Runway <tspan class="b">${Math.round(S.rw.v[7])}%</tspan>`,c:CAPC.rw}],26)
+    .forEach(t=>{el('line',{x1:X1+14,x2:X1+32,y1:t.y-6,y2:t.y-6,stroke:t.c,'stroke-width':3},ends);txt(ends,X1+39,t.y,t.s,'lbl-s');});
+  fadeAt(ends,d0+t1+t2);
+  const [nm,desc]=SCN[sc];
+  txt(g,X0,Y0+74,`<tspan class="b">${nm}:</tspan> ${desc}`,'lbl-s');
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n,xOf:x,
+    dots:k=>{const t=k<10?H.term[k]:k===10?E.term:S.term.v[k-11],r=k<10?H.rw[k]:k===10?E.rw:S.rw.v[k-11];return [{y:y(t),c:CAPC.term},{y:y(r),c:CAPC.rw}];},
+    lines:k=>{
+      if(k<10)return [`${FYL(k)} · actual`,`Terminal   ${Math.round(H.term[k])}%`,`Runway     ${Math.round(H.rw[k])}%`,`Passengers ${H.pax_m[k].toFixed(1)}M`];
+      if(k===10)return [`${FYL(k)} · estimate`,`Terminal   ${Math.round(E.term)}%`,`Runway     ${Math.round(E.rw)}%`,`Passengers ${E.pax_m.toFixed(1)}M`];
+      const j=k-11;return [`${FYL(k)} · ${nm}`,`Terminal   ${Math.round(S.term.v[j])}% (80%: ${Math.round(S.term.lo[j])}–${Math.round(S.term.hi[j])})`,
+        `Runway     ${Math.round(S.rw.v[j])}% (80%: ${Math.round(S.rw.lo[j])}–${Math.round(S.rw.hi[j])})`,`Passengers ${S.pax_m.v[j].toFixed(1)}M`];}});
+}
+document.querySelectorAll('#f3chips .chip').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();b.blur();
+  document.querySelectorAll('#f3chips .chip').forEach(c=>c.classList.toggle('on',c===b));
+  f3sc=b.dataset.sc;buildCap(document.getElementById('f3c'),f3sc,900,true);
+}));
+ENTER.f3=()=>{
+  f3sc='Baseline';document.querySelectorAll('#f3chips .chip').forEach(c=>c.classList.toggle('on',c.dataset.sc==='Baseline'));
+  buildCap(document.getElementById('f3c'),'Baseline',2600,false);
+};
+
+/* ---------- SLIDE 19 — passengers lost, and growth now vs before ---------- */
+ENTER.f4=()=>{
+  const C=FIN.cf;
+  {const svg=document.getElementById('f4a');svg.innerHTML='';
+    const W=553,X0=56,X1=408,Ytop=40,Y0=500,y=lin(0,150,Y0,Ytop),g=el('g',{},svg),tip=makeTip(svg,W),slot=(X1-X0)/4,bw=52;
+    gridY(g,X0,X1,[0,50,100,150],y);
+    const M=[['ets_damped_jet','ETS','damped'],['airline_jet','SARIMA',''],['uc_jet','UC',''],['ets_jet','ETS','undamped']];
+    M.forEach(([k,a,b],i)=>{const cx=X0+slot*(i+.5),d=C[k],dl=300+i*120;
+      const p=el('path',{d:'',fill:'rgba(229,83,75,.72)'},g);
+      tween(800,e=>p.setAttribute('d',barV(cx,Y0,Y0-(Y0-y(d.lost))*e,bw)),dl);
+      fadeAt(txt(g,cx,y(d.lost)-10,Math.round(d.lost),'lbl-b','middle'),dl+700);
+      txt(g,cx,Y0+24,a,'lbl-s','middle');if(b)txt(g,cx,Y0+45,b,'lbl-s','middle');
+      const h=el('rect',{x:cx-slot/2,y:Ytop,width:slot,height:Y0-Ytop,fill:'transparent'},svg);
+      markTip(h,tip,cx,y(d.lost),[`${a}${b?' '+b:''}`,`Lost       ${d.lost.toFixed(1)}M`,`80% range  ${Math.round(d.lo)}–${Math.round(d.hi)}M`,`= ${(d.lost/FIN.y2019).toFixed(1)} years of 2019 traffic`]);
+    });
+    [[1,'1 yr of 2019'],[2,'2 yrs of 2019']].forEach(([m,s],j)=>{const q=el('g',{},g),yy=y(FIN.y2019*m);
+      el('line',{x1:X0,x2:X1+4,y1:yy,y2:yy,stroke:'#EAF0F8','stroke-width':1.5,'stroke-dasharray':'5 5',opacity:.75},q);
+      txt(q,X1+12,yy+5,s,'lbl-m');fadeAt(q,1500+j*200);});
+  }
+  {const svg=document.getElementById('f4b');svg.innerHTML='';
+    const W=553,X0=56,X1=540,Ytop=40,Y0=500,y=lin(0,10,Y0,Ytop),g=el('g',{},svg),tip=makeTip(svg,W),slot=(X1-X0)/3,bw=76;
+    gridY(g,X0,X1,[0,2,4,6,8,10],y,v=>v+'%');
+    const adj=Object.values(C).map(d=>d.adj_g),lo=Math.min(...adj),hi=Math.max(...adj);
+    const B=[{v:7.2,c:COL.ink2,l:['Before COVID','2016–19'],s:'7.2%',tip:['Before COVID, 2016–19','7.2% a year']},
+             {v:2.5,c:COL.grey,l:['As recorded','Nov 2023 – Oct 2026'],s:'2.5%',tip:['Nov 2023 – Oct 2026, as recorded','2.5% a year, shocks included']},
+             {v:lo,v2:hi,c:MC.act,l:['Shocks removed','same period'],s:'7–8%',
+              tip:['Nov 2023 – Oct 2026, shocks removed',`UC          ${C.uc_jet.adj_g.toFixed(1)}%`,`SARIMA      ${C.airline_jet.adj_g.toFixed(1)}%`,`ETS         ${C.ets_jet.adj_g.toFixed(1)}%`,`ETS damped  ${C.ets_damped_jet.adj_g.toFixed(1)}%`]}];
+    const cxs=B.map((_,i)=>X0+slot*(i+.5));
+    B.forEach((b,i)=>{const cx=cxs[i],dl=500+i*150;
+      if(b.v2){const p2=el('path',{d:'',fill:b.c,'fill-opacity':.4},g);tween(800,e=>p2.setAttribute('d',barV(cx,Y0,Y0-(Y0-y(b.v2))*e,bw)),dl);
+        const p=el('path',{d:'',fill:b.c},g);tween(800,e=>p.setAttribute('d',rectV(cx,Y0,Y0-(Y0-y(b.v))*e,bw)),dl);}
+      else{const p=el('path',{d:'',fill:b.c},g);tween(800,e=>p.setAttribute('d',barV(cx,Y0,Y0-(Y0-y(b.v))*e,bw)),dl);}
+      fadeAt(txt(g,cx,y(b.v2||b.v)-10,b.s,'lbl-b','middle'),dl+700);
+      txt(g,cx,Y0+24,b.l[0],'lbl-s','middle');txt(g,cx,Y0+45,b.l[1],'lbl-m','middle');
+      const h=el('rect',{x:cx-slot/2,y:Ytop,width:slot,height:Y0-Ytop,fill:'transparent'},svg);
+      markTip(h,tip,cx,y(b.v2||b.v),b.tip);
+    });
+    const q=el('g',{},g);
+    el('line',{x1:cxs[0]+bw/2+6,x2:cxs[2]-bw/2-6,y1:y(7.2),y2:y(7.2),stroke:'#EAF0F8','stroke-width':1.5,'stroke-dasharray':'5 5',opacity:.75},q);
+    txt(q,cxs[1],y(7.2)-10,'SAME PACE','lbl-m','middle');
+    fadeAt(q,1800);
+  }
+};
+
+/* ---------- go ---------- */
+const start=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+cur=start;
+// wait for web fonts (max 1.2 s, so an offline laptop isn't kept waiting), then play
+Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1200))]).then(()=>{started=true;show(start);});
+</script>
+</body>
+</html>

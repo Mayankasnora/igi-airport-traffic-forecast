@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 440" width="1280" height="440" role="img" aria-labelledby="t d">
+<title id="t">IGI Airport traffic forecast</title>
+<desc id="d">A departures board for the project, a split-flap title, and Delhi airport's monthly passengers from 2016 with the forecast to December 2027.</desc>
+<style>
+.mono{font-family:'JetBrains Mono','Cascadia Mono',Consolas,'SFMono-Regular',Menlo,monospace}
+.tile{fill:#0C1422;stroke:rgba(159,176,200,.18);stroke-width:1}
+.seam{stroke:#03060C;stroke-width:2}
+.fl{font-family:'Barlow Condensed',Bahnschrift,'Arial Narrow','Roboto Condensed','Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:38px;text-anchor:middle;opacity:0}
+.sc{animation:sc .07s linear}
+.fin{animation:show .01s linear forwards}
+@keyframes sc{from,to{opacity:.75}}
+@keyframes show{to{opacity:1}}
+.row{opacity:0;animation:rowin .6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rowin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.bt{font-family:'JetBrains Mono','Cascadia Mono',Consolas,'SFMono-Regular',Menlo,monospace;font-size:15px;font-weight:500;letter-spacing:.5px}
+.blink{animation:blink 1.1s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.15}}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite}
+@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(3.2);opacity:0}}
+.draw{stroke-dasharray:1222;stroke-dashoffset:1222;animation:draw 3s cubic-bezier(.45,.05,.25,1) .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.late{opacity:0;animation:show .9s ease 3.4s forwards}
+.rl{fill:#6F8199;opacity:.3;animation:chase 2.4s ease-in-out infinite}
+@keyframes chase{0%,100%{fill:#6F8199;opacity:.3}45%{fill:#FFC233;opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .sc{display:none} .fin,.row,.late{animation:none;opacity:1}
+  .draw{animation:none;stroke-dashoffset:0} .rl,.blink,.ring{animation:none} .plane{display:none}
+}
+</style>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1526"/><stop offset="1" stop-color="#070F1D"/></linearGradient>
+  <radialGradient id="glowC" cx="0.8" cy="0.25" r="0.6"><stop offset="0" stop-color="#2BC4BF" stop-opacity=".10"/><stop offset="1" stop-color="#2BC4BF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowA" cx="0.05" cy="1.05" r="0.55"><stop offset="0" stop-color="#FFC233" stop-opacity=".08"/><stop offset="1" stop-color="#FFC233" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(159,176,200,.055)" stroke-width="1"/></pattern>
+  <radialGradient id="gridFade" cx="0.5" cy="0.4" r="0.7"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <mask id="gridMask"><rect width="1280" height="440" fill="url(#gridFade)"/></mask>
+  <linearGradient id="histGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#2BC4BF" stop-opacity=".35"/><stop offset="1" stop-color="#2BC4BF"/></linearGradient>
+  <clipPath id="card"><rect width="1280" height="440" rx="18"/></clipPath>
+  <path id="route" d="M40.0 338.2 C41.4 338.0 45.6 337.4 48.4 337.2 C51.2 336.9 54.0 337.1 56.8 336.7 C59.6 336.4 62.4 335.4 65.2 335.1 C68.0 334.8 70.8 335.3 73.6 335.1 C76.4 335.0 79.2 334.4 82.0 334.3 C84.8 334.3 87.6 334.7 90.3 334.8 C93.1 334.8 95.9 334.8 98.7 334.7 C101.5 334.7 104.3 334.9 107.1 334.7 C109.9 334.5 112.7 334.1 115.5 333.6 C118.3 333.1 121.1 332.3 123.9 331.7 C126.7 331.2 129.5 330.4 132.3 330.2 C135.1 330.0 137.9 330.6 140.7 330.7 C143.5 330.7 146.3 330.5 149.1 330.6 C151.9 330.7 154.7 331.4 157.5 331.1 C160.3 330.9 163.1 329.6 165.9 329.2 C168.7 328.8 171.5 329.1 174.3 329.0 C177.1 328.9 179.9 328.5 182.7 328.5 C185.5 328.6 188.3 329.0 191.0 329.3 C193.8 329.5 196.6 329.9 199.4 329.7 C202.2 329.6 205.0 328.8 207.8 328.4 C210.6 328.0 213.4 327.9 216.2 327.3 C219.0 326.7 221.8 325.2 224.6 324.6 C227.4 324.0 230.2 323.9 233.0 323.8 C235.8 323.6 238.6 323.8 241.4 323.8 C244.2 323.7 247.0 323.5 249.8 323.4 C252.6 323.4 255.4 323.6 258.2 323.4 C261.0 323.2 263.8 322.3 266.6 322.3 C269.4 322.2 272.2 322.9 275.0 323.0 C277.8 323.1 280.6 322.9 283.4 322.9 C286.2 323.0 289.0 323.1 291.7 323.3 C294.5 323.4 297.3 323.7 300.1 323.8 C302.9 323.9 305.7 323.9 308.5 324.0 C311.3 324.1 314.1 324.8 316.9 324.6 C319.7 324.5 322.5 323.5 325.3 323.2 C328.1 322.9 330.9 322.7 333.7 322.8 C336.5 322.9 339.3 323.1 342.1 323.5 C344.9 324.0 347.7 324.6 350.5 325.5 C353.3 326.3 356.1 328.0 358.9 328.6 C361.7 329.2 364.5 328.9 367.3 328.9 C370.1 328.9 372.9 329.3 375.7 328.8 C378.5 328.4 381.3 326.9 384.1 326.2 C386.9 325.5 389.7 324.9 392.4 324.6 C395.2 324.2 398.0 324.2 400.8 323.9 C403.6 323.7 406.4 323.7 409.2 323.3 C412.0 322.9 414.8 322.2 417.6 321.5 C420.4 320.9 423.2 320.0 426.0 319.6 C428.8 319.2 431.6 319.2 434.4 319.3 C437.2 319.4 440.0 318.7 442.8 320.4 C445.6 322.0 448.4 324.5 451.2 329.3 C454.0 334.0 456.8 342.3 459.6 348.6 C462.4 354.9 465.2 362.7 468.0 367.1 C470.8 371.5 473.6 374.3 476.4 375.1 C479.2 375.9 482.0 372.9 484.8 371.8 C487.6 370.6 490.3 369.0 493.1 368.0 C495.9 367.1 498.7 366.9 501.5 365.9 C504.3 365.0 507.1 363.7 509.9 362.5 C512.7 361.3 515.5 360.1 518.3 358.9 C521.1 357.6 523.9 356.1 526.7 354.9 C529.5 353.8 532.3 352.9 535.1 352.0 C537.9 351.1 540.7 350.4 543.5 349.7 C546.3 349.1 549.1 348.1 551.9 348.1 C554.7 348.1 557.5 348.1 560.3 349.5 C563.1 350.9 565.9 354.4 568.7 356.6 C571.5 358.8 574.3 361.5 577.1 362.7 C579.9 363.9 582.7 364.7 585.5 363.8 C588.3 362.9 591.0 359.3 593.8 357.3 C596.6 355.3 599.4 353.7 602.2 351.8 C605.0 350.0 607.8 348.0 610.6 346.2 C613.4 344.3 616.2 342.7 619.0 340.8 C621.8 339.0 624.6 335.5 627.4 335.1 C630.2 334.7 633.0 337.4 635.8 338.4 C638.6 339.4 641.4 340.8 644.2 341.3 C647.0 341.7 649.8 342.1 652.6 341.1 C655.4 340.1 658.2 336.8 661.0 335.1 C663.8 333.3 666.6 331.3 669.4 330.5 C672.2 329.7 675.0 330.3 677.8 330.3 C680.6 330.3 683.4 330.2 686.2 330.4 C689.0 330.5 691.7 330.9 694.5 331.1 C697.3 331.2 700.1 331.5 702.9 331.3 C705.7 331.0 708.5 330.1 711.3 329.5 C714.1 328.8 716.9 328.2 719.7 327.3 C722.5 326.4 725.3 324.6 728.1 323.9 C730.9 323.1 733.7 322.9 736.5 322.6 C739.3 322.4 742.1 322.5 744.9 322.4 C747.7 322.4 750.5 322.6 753.3 322.5 C756.1 322.4 758.9 322.2 761.7 322.0 C764.5 321.7 767.3 321.0 770.1 321.0 C772.9 320.9 775.7 321.4 778.5 321.6 C781.3 321.7 784.1 321.8 786.9 321.9 C789.7 322.0 792.4 322.1 795.2 322.3 C798.0 322.4 800.8 322.7 803.6 322.7 C806.4 322.7 809.2 322.4 812.0 322.2 C814.8 322.1 817.6 322.3 820.4 321.8 C823.2 321.3 826.0 319.7 828.8 319.2 C831.6 318.6 834.4 318.7 837.2 318.5 C840.0 318.3 842.8 318.0 845.6 317.9 C848.4 317.8 851.2 317.8 854.0 317.8 C856.8 317.9 859.6 318.0 862.4 317.9 C865.2 317.8 868.0 317.1 870.8 317.0 C873.6 317.0 876.4 317.5 879.2 317.5 C882.0 317.5 884.8 317.1 887.6 317.2 C890.3 317.2 893.1 317.4 895.9 317.6 C898.7 317.9 901.5 318.3 904.3 318.5 C907.1 318.6 909.9 318.5 912.7 318.3 C915.5 318.0 918.3 317.7 921.1 317.0 C923.9 316.4 926.7 315.0 929.5 314.4 C932.3 313.7 935.1 313.1 937.9 312.9 C940.7 312.7 943.5 313.0 946.3 313.1 C949.1 313.2 951.9 313.1 954.7 313.3 C957.5 313.4 960.3 313.6 963.1 314.0 C965.9 314.4 968.7 314.8 971.5 315.5 C974.3 316.2 977.1 317.3 979.9 318.2 C982.7 319.1 985.5 320.3 988.3 320.9 C991.0 321.6 993.8 321.6 996.6 322.0 C999.4 322.3 1002.2 323.2 1005.0 323.0 C1007.8 322.8 1010.6 321.9 1013.4 320.8 C1016.2 319.7 1019.0 317.8 1021.8 316.4 C1024.6 315.0 1027.4 313.6 1030.2 312.6 C1033.0 311.6 1035.8 310.5 1038.6 310.3 C1041.4 310.1 1044.2 311.2 1047.0 311.4 C1049.8 311.6 1052.6 311.2 1055.4 311.5 C1058.2 311.8 1061.0 313.1 1063.8 313.3 C1066.6 313.5 1069.4 312.6 1072.2 312.7 C1075.0 312.8 1077.8 313.5 1080.6 314.0 C1083.4 314.6 1086.2 315.1 1089.0 316.0 C1091.7 316.9 1094.5 318.6 1097.3 319.5 C1100.1 320.4 1102.9 321.3 1105.7 321.3 C1108.5 321.4 1111.3 320.3 1114.1 319.7 C1116.9 319.0 1119.7 318.3 1122.5 317.4 C1125.3 316.4 1128.1 314.9 1130.9 314.1 C1133.7 313.3 1136.5 312.9 1139.3 312.7 C1142.1 312.6 1144.9 313.2 1147.7 313.4 C1150.5 313.6 1153.3 313.5 1156.1 313.8 C1158.9 314.1 1161.7 314.9 1164.5 315.1 C1167.3 315.3 1170.1 314.7 1172.9 314.9 C1175.7 315.1 1178.5 315.9 1181.3 316.2 C1184.1 316.5 1186.9 316.7 1189.7 316.9 C1192.4 317.2 1195.2 317.6 1198.0 317.8 C1200.8 318.0 1203.6 318.3 1206.4 318.1 C1209.2 317.9 1212.0 317.3 1214.8 316.7 C1217.6 316.1 1220.4 315.4 1223.2 314.5 C1226.0 313.7 1228.8 312.3 1231.6 311.6 C1234.4 310.8 1238.6 310.5 1240.0 310.3"/>
+</defs>
+<g clip-path="url(#card)">
+  <rect width="1280" height="440" fill="url(#sky)"/>
+  <rect width="1280" height="440" fill="url(#glowC)"/>
+  <rect width="1280" height="440" fill="url(#glowA)"/>
+  <rect width="1280" height="440" fill="url(#grid)" mask="url(#gridMask)"/>
+
+  <!-- airport sign -->
+  <rect x="40" y="28" width="88" height="34" rx="4" fill="#FFC233"/>
+  <g transform="translate(60 45)"><g transform="rotate(90) scale(0.833) translate(-12 -12)"><path d="M12 1.8c.8 0 1.3.9 1.3 1.9V9l7.9 4.6v2.1l-7.9-2.5v5.3l2.3 1.7v1.7L12 20.8l-3.6 1.1v-1.7l2.3-1.7v-5.3l-7.9 2.5v-2.1L10.7 9V3.7c0-1 .5-1.9 1.3-1.9z" fill="#14110A" /></g></g>
+  <text x="76" y="52" font-family="'Barlow Condensed',Bahnschrift,'Arial Narrow','Roboto Condensed','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="21" fill="#14110A" letter-spacing="1">DEL</text>
+  <rect x="128" y="28" width="322" height="34" fill="#05080F"/>
+  <text x="144" y="51" font-family="'Barlow Condensed',Bahnschrift,'Arial Narrow','Roboto Condensed','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="18" fill="#FFC233" letter-spacing="2" textLength="290" lengthAdjust="spacingAndGlyphs">IGI AIRPORT · TRAFFIC FORECAST</text>
+
+  <!-- eyebrow -->
+  <circle cx="46" cy="85" r="4" fill="#FFC233"/><circle cx="46" cy="85" r="4" fill="none" stroke="#FFC233" class="ring"/>
+  <text x="60" y="90" class="mono" font-size="13" fill="#A7B6CC" letter-spacing="2">TIME-SERIES FORECASTING CAPSTONE · DECEMBER 2026</text>
+
+  <!-- split-flap title -->
+  <rect x="40" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="41" x2="83" y1="132.0" y2="132.0" class="seam"/>
+<text x="62.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.25s">2</text>
+<text x="62.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.32s">9</text>
+<text x="62.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.39s">3</text>
+<text x="62.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:0.46s">F</text>
+<rect x="90" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="91" x2="133" y1="132.0" y2="132.0" class="seam"/>
+<text x="112.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.33s">2</text>
+<text x="112.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.40s">6</text>
+<text x="112.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.47s">M</text>
+<text x="112.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:0.54s">O</text>
+<rect x="140" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="141" x2="183" y1="132.0" y2="132.0" class="seam"/>
+<text x="162.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.40s">L</text>
+<text x="162.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.47s">6</text>
+<text x="162.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.54s">4</text>
+<text x="162.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:0.61s">R</text>
+<rect x="190" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="191" x2="233" y1="132.0" y2="132.0" class="seam"/>
+<text x="212.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.47s">L</text>
+<text x="212.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.54s">G</text>
+<text x="212.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.61s">2</text>
+<text x="212.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:0.68s">E</text>
+<rect x="240" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="241" x2="283" y1="132.0" y2="132.0" class="seam"/>
+<text x="262.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.55s">T</text>
+<text x="262.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.62s">J</text>
+<text x="262.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.69s">F</text>
+<text x="262.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:0.76s">C</text>
+<rect x="290" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="291" x2="333" y1="132.0" y2="132.0" class="seam"/>
+<text x="312.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.62s">8</text>
+<text x="312.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.70s">C</text>
+<text x="312.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.77s">Z</text>
+<text x="312.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:0.83s">A</text>
+<rect x="340" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="341" x2="383" y1="132.0" y2="132.0" class="seam"/>
+<text x="362.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.70s">2</text>
+<text x="362.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.77s">K</text>
+<text x="362.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.84s">A</text>
+<text x="362.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:0.91s">S</text>
+<rect x="390" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="391" x2="433" y1="132.0" y2="132.0" class="seam"/>
+<text x="412.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.78s">7</text>
+<text x="412.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.84s">E</text>
+<text x="412.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.92s">D</text>
+<text x="412.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:0.98s">T</text>
+<rect x="440" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="441" x2="483" y1="132.0" y2="132.0" class="seam"/>
+<text x="462.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.85s">C</text>
+<text x="462.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.92s">M</text>
+<text x="462.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.99s">P</text>
+<text x="462.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:1.06s">I</text>
+<rect x="490" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="491" x2="533" y1="132.0" y2="132.0" class="seam"/>
+<text x="512.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.92s">B</text>
+<text x="512.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:0.99s">3</text>
+<text x="512.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:1.06s">U</text>
+<text x="512.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:1.14s">N</text>
+<rect x="540" y="104" width="44" height="56" rx="5" class="tile"/>
+<line x1="541" x2="583" y1="132.0" y2="132.0" class="seam"/>
+<text x="562.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:1.00s">2</text>
+<text x="562.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:1.07s">M</text>
+<text x="562.0" y="145.0" class="fl sc" fill="#EAF0F8" style="animation-delay:1.14s">7</text>
+<text x="562.0" y="145.0" class="fl fin" fill="#EAF0F8" style="animation-delay:1.21s">G</text>
+  <rect x="40" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="41" x2="83" y1="196.0" y2="196.0" class="seam"/>
+<text x="62.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:0.75s">O</text>
+<text x="62.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:0.82s">S</text>
+<text x="62.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:0.89s">5</text>
+<text x="62.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:0.96s">I</text>
+<rect x="90" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="91" x2="133" y1="196.0" y2="196.0" class="seam"/>
+<text x="112.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:0.82s">A</text>
+<text x="112.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:0.90s">F</text>
+<text x="112.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:0.96s">3</text>
+<text x="112.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.03s">G</text>
+<rect x="140" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="141" x2="183" y1="196.0" y2="196.0" class="seam"/>
+<text x="162.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:0.90s">R</text>
+<text x="162.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:0.97s">0</text>
+<text x="162.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.04s">9</text>
+<text x="162.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.11s">I</text>
+<rect x="190" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="191" x2="233" y1="196.0" y2="196.0" class="seam"/>
+<rect x="240" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="241" x2="283" y1="196.0" y2="196.0" class="seam"/>
+<text x="262.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.05s">F</text>
+<text x="262.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.12s">Q</text>
+<text x="262.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.19s">U</text>
+<text x="262.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.26s">A</text>
+<rect x="290" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="291" x2="333" y1="196.0" y2="196.0" class="seam"/>
+<text x="312.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.12s">O</text>
+<text x="312.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.20s">6</text>
+<text x="312.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.27s">S</text>
+<text x="312.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.33s">I</text>
+<rect x="340" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="341" x2="383" y1="196.0" y2="196.0" class="seam"/>
+<text x="362.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.20s">B</text>
+<text x="362.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.27s">E</text>
+<text x="362.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.34s">G</text>
+<text x="362.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.41s">R</text>
+<rect x="390" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="391" x2="433" y1="196.0" y2="196.0" class="seam"/>
+<text x="412.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.27s">Z</text>
+<text x="412.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.34s">G</text>
+<text x="412.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.42s">S</text>
+<text x="412.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.48s">P</text>
+<rect x="440" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="441" x2="483" y1="196.0" y2="196.0" class="seam"/>
+<text x="462.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.35s">Y</text>
+<text x="462.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.42s">E</text>
+<text x="462.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.49s">B</text>
+<text x="462.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.56s">O</text>
+<rect x="490" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="491" x2="533" y1="196.0" y2="196.0" class="seam"/>
+<text x="512.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.42s">A</text>
+<text x="512.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.49s">N</text>
+<text x="512.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.56s">N</text>
+<text x="512.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.63s">R</text>
+<rect x="540" y="168" width="44" height="56" rx="5" class="tile"/>
+<line x1="541" x2="583" y1="196.0" y2="196.0" class="seam"/>
+<text x="562.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.50s">D</text>
+<text x="562.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.57s">4</text>
+<text x="562.0" y="209.0" class="fl sc" fill="#FFC233" style="animation-delay:1.64s">Y</text>
+<text x="562.0" y="209.0" class="fl fin" fill="#FFC233" style="animation-delay:1.71s">T</text>
+
+  <text x="40" y="258" font-family="Barlow,'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#EAF0F8">How many <tspan fill="#FFC233">passengers</tspan>, <tspan fill="#FFC233">flights</tspan> and tonnes of <tspan fill="#FFC233">cargo</tspan></text>
+  <text x="40" y="283" font-family="Barlow,'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#EAF0F8">will Delhi’s IGI Airport handle next, and when does it fill up?</text>
+
+  <!-- departures board -->
+  <rect x="760" y="28" width="480" height="254" rx="12" fill="rgba(5,9,17,.86)" stroke="rgba(159,176,200,.24)"/>
+  <g transform="translate(794 60)"><g transform="rotate(90) scale(0.917) translate(-12 -12)"><path d="M12 1.8c.8 0 1.3.9 1.3 1.9V9l7.9 4.6v2.1l-7.9-2.5v5.3l2.3 1.7v1.7L12 20.8l-3.6 1.1v-1.7l2.3-1.7v-5.3l-7.9 2.5v-2.1L10.7 9V3.7c0-1 .5-1.9 1.3-1.9z" fill="#FFC233" /></g></g>
+  <text x="812" y="69" font-family="'Barlow Condensed',Bahnschrift,'Arial Narrow','Roboto Condensed','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="25" fill="#FFC233" letter-spacing="3.5">DEPARTURES</text>
+  <text x="1218" y="67" class="mono" font-size="11.5" fill="#6F8199" letter-spacing="1.5" text-anchor="end">PROJECT ROUTE · DEL</text>
+  <line x1="774" x2="1226" y1="84" y2="84" stroke="rgba(159,176,200,.13)"/>
+  <text x="784" y="104" class="mono" font-size="10.5" fill="#6F8199" letter-spacing="2">FLIGHT</text>
+  <text x="862" y="104" class="mono" font-size="10.5" fill="#6F8199" letter-spacing="2">DESTINATION</text>
+  <text x="1218" y="104" class="mono" font-size="10.5" fill="#6F8199" letter-spacing="2" text-anchor="end">STATUS</text>
+  <g class="row" style="animation-delay:0.90s"><text x="784" y="131" class="bt" fill="#FFC233">IG 01</text><text x="862" y="131" class="bt" fill="#EAF0F8">THE DATA</text><circle cx="1148" cy="126" r="3.5" fill="#2BC4BF"/><text x="1218" y="131" class="bt" fill="#2BC4BF" text-anchor="end">LANDED</text></g><g class="row" style="animation-delay:1.06s"><text x="784" y="159" class="bt" fill="#FFC233">IG 02</text><text x="862" y="159" class="bt" fill="#EAF0F8">PATTERNS &amp; SHOCKS</text><circle cx="1148" cy="154" r="3.5" fill="#2BC4BF"/><text x="1218" y="159" class="bt" fill="#2BC4BF" text-anchor="end">LANDED</text></g><g class="row" style="animation-delay:1.22s"><text x="784" y="187" class="bt" fill="#FFC233">IG 03</text><text x="862" y="187" class="bt" fill="#EAF0F8">MODELS &amp; BACKTESTS</text><circle cx="1148" cy="182" r="3.5" fill="#2BC4BF"/><text x="1218" y="187" class="bt" fill="#2BC4BF" text-anchor="end">LANDED</text></g><g class="row" style="animation-delay:1.38s"><text x="784" y="215" class="bt" fill="#FFC233">IG 04</text><text x="862" y="215" class="bt" fill="#EAF0F8">FORECAST TO 2027</text><circle cx="1148" cy="210" r="3.5" fill="#2BC4BF"/><text x="1218" y="215" class="bt" fill="#2BC4BF" text-anchor="end">LANDED</text></g><g class="row" style="animation-delay:1.54s"><rect x="770" y="224" width="460" height="28" rx="5" fill="rgba(255,194,51,.10)"/><rect x="770" y="224" width="3" height="28" fill="#FFC233"/><text x="784" y="243" class="bt" fill="#FFC233">IG 05</text><text x="862" y="243" class="bt" fill="#EAF0F8">LIVE TEST</text><circle cx="1122" cy="238" r="4" fill="#FFC233" class="blink"/><text x="1218" y="243" class="bt" fill="#FFC233" text-anchor="end">IN FLIGHT</text></g>
+  <text x="784" y="268" class="mono row" style="animation-delay:1.9s" font-size="11.5" fill="#6F8199" letter-spacing=".5"><tspan fill="#FFC233">IG 05</tspan> lands Dec 2027 · scored as AAI data comes out</text>
+
+  <!-- the real series: monthly passengers, Jan 2016 – Oct 2026, then the forecast to Dec 2027 -->
+  <line x1="40" x2="1240" y1="392" y2="392" stroke="rgba(159,176,200,.16)"/>
+  <path d="M1122.5 329.4 L1130.9 323.8 L1139.3 320.2 L1147.7 319.6 L1156.1 322.7 L1164.5 319.1 L1172.9 322.1 L1181.3 320.5 L1189.7 322.0 L1198.0 323.3 L1206.4 322.6 L1214.8 322.7 L1223.2 317.6 L1231.6 312.4 L1240.0 309.2 L1240.0 332.8 L1231.6 334.2 L1223.2 335.1 L1214.8 338.3 L1206.4 337.9 L1198.0 338.4 L1189.7 337.0 L1181.3 335.1 L1172.9 335.4 L1164.5 332.4 L1156.1 334.5 L1147.7 330.5 L1139.3 329.2 L1130.9 329.9 L1122.5 329.4 Z" fill="rgba(255,194,51,.16)" class="late"/>
+  <path d="M1122.5 329.4 L1130.9 327.0 L1139.3 324.9 L1147.7 325.4 L1156.1 328.9 L1164.5 326.2 L1172.9 329.2 L1181.3 328.3 L1189.7 330.1 L1198.0 331.4 L1206.4 330.9 L1214.8 331.1 L1223.2 327.1 L1231.6 324.4 L1240.0 322.2" fill="none" stroke="#FFC233" stroke-width="2.2" stroke-dasharray="7 6" stroke-linecap="round" class="late"/>
+  <path d="M40.0 351.0 L48.4 351.4 L56.8 348.1 L65.2 349.5 L73.6 346.6 L82.0 348.3 L90.3 347.1 L98.7 347.9 L107.1 348.3 L115.5 346.9 L123.9 344.6 L132.3 342.7 L140.7 342.3 L149.1 346.0 L157.5 342.4 L165.9 344.0 L174.3 340.1 L182.7 341.8 L191.0 342.6 L199.4 342.3 L207.8 343.3 L216.2 338.6 L224.6 339.0 L233.0 335.2 L241.4 336.1 L249.8 339.0 L258.2 334.2 L266.6 336.0 L275.0 335.6 L283.4 336.4 L291.7 335.8 L300.1 336.6 L308.5 338.1 L316.9 336.3 L325.3 338.5 L333.7 333.8 L342.1 335.1 L350.5 340.6 L358.9 339.6 L367.3 344.5 L375.7 341.5 L384.1 339.4 L392.4 336.5 L400.8 336.8 L409.2 337.5 L417.6 334.6 L426.0 331.5 L434.4 331.7 L442.8 333.7 L451.2 334.7 L459.6 358.3 L468.0 391.8 L476.4 390.1 L484.8 382.3 L493.1 381.9 L501.5 379.0 L509.9 376.0 L518.3 371.6 L526.7 368.1 L535.1 364.2 L543.5 362.7 L551.9 361.2 L560.3 359.4 L568.7 366.8 L577.1 382.6 L585.5 377.6 L593.8 370.1 L602.2 363.1 L610.6 361.2 L619.0 353.2 L627.4 347.1 L635.8 344.1 L644.2 363.0 L652.6 355.8 L661.0 343.5 L669.4 344.9 L677.8 341.9 L686.2 343.0 L694.5 345.1 L702.9 344.1 L711.3 343.5 L719.7 339.8 L728.1 337.6 L736.5 333.2 L744.9 336.1 L753.3 336.9 L761.7 333.4 L770.1 334.5 L778.5 334.0 L786.9 335.2 L795.2 335.4 L803.6 335.2 L812.0 336.6 L820.4 333.9 L828.8 334.0 L837.2 328.7 L845.6 331.8 L854.0 332.0 L862.4 328.7 L870.8 332.0 L879.2 329.5 L887.6 330.0 L895.9 331.0 L904.3 330.9 L912.7 332.4 L921.1 330.4 L929.5 327.1 L937.9 324.5 L946.3 326.0 L954.7 327.8 L963.1 325.0 L971.5 328.2 L979.9 332.3 L988.3 333.1 L996.6 336.5 L1005.0 335.4 L1013.4 336.2 L1021.8 329.7 L1030.2 322.3 L1038.6 324.8 L1047.0 322.9 L1055.4 325.5 L1063.8 325.1 L1072.2 328.4 L1080.6 323.5 L1089.0 329.1 L1097.3 334.4 L1105.7 333.9 L1114.1 334.7 L1122.5 329.4" fill="none" stroke="url(#histGrad)" stroke-width="2.2" stroke-linejoin="round" class="draw"/>
+  <g class="late">
+    <line x1="1122.5" x2="1122.5" y1="306" y2="392" stroke="rgba(255,194,51,.55)" stroke-dasharray="3 5"/>
+    <text x="1129.5" y="316" class="mono" font-size="10.5" fill="#FFC233" letter-spacing="1.5">NOW</text>
+  </g>
+  <text x="40" y="405" class="mono" font-size="10.5" fill="#6F8199" letter-spacing="1">2016 · MONTHLY PASSENGERS AT DEL</text>
+  <text x="468.0" y="405" class="mono" font-size="10.5" fill="#6F8199" text-anchor="middle">COVID</text>
+  <text x="1240" y="405" class="mono" font-size="10.5" fill="#6F8199" text-anchor="end">2027</text>
+  <g class="plane">
+    <circle r="15" fill="rgba(255,194,51,.16)"/>
+    <g transform="rotate(90) scale(0.917) translate(-12 -12)"><path d="M12 1.8c.8 0 1.3.9 1.3 1.9V9l7.9 4.6v2.1l-7.9-2.5v5.3l2.3 1.7v1.7L12 20.8l-3.6 1.1v-1.7l2.3-1.7v-5.3l-7.9 2.5v-2.1L10.7 9V3.7c0-1 .5-1.9 1.3-1.9z" fill="#FFC233" /></g>
+    <animateMotion dur="16s" repeatCount="indefinite" rotate="auto"><mpath xlink:href="#route"/></animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.03;.96;1" dur="16s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- runway lights -->
+  <line x1="40" x2="1240" y1="423" y2="423" stroke="rgba(234,240,248,.16)" stroke-width="2" stroke-dasharray="18 14"/>
+  <circle cx="40" cy="414" r="2.3" class="rl" style="animation-delay:0.000s"/><circle cx="40" cy="432" r="2.3" class="rl" style="animation-delay:0.000s"/><circle cx="72" cy="414" r="2.3" class="rl" style="animation-delay:0.055s"/><circle cx="72" cy="432" r="2.3" class="rl" style="animation-delay:0.055s"/><circle cx="104" cy="414" r="2.3" class="rl" style="animation-delay:0.110s"/><circle cx="104" cy="432" r="2.3" class="rl" style="animation-delay:0.110s"/><circle cx="136" cy="414" r="2.3" class="rl" style="animation-delay:0.165s"/><circle cx="136" cy="432" r="2.3" class="rl" style="animation-delay:0.165s"/><circle cx="168" cy="414" r="2.3" class="rl" style="animation-delay:0.220s"/><circle cx="168" cy="432" r="2.3" class="rl" style="animation-delay:0.220s"/><circle cx="200" cy="414" r="2.3" class="rl" style="animation-delay:0.275s"/><circle cx="200" cy="432" r="2.3" class="rl" style="animation-delay:0.275s"/><circle cx="232" cy="414" r="2.3" class="rl" style="animation-delay:0.330s"/><circle cx="232" cy="432" r="2.3" class="rl" style="animation-delay:0.330s"/><circle cx="264" cy="414" r="2.3" class="rl" style="animation-delay:0.385s"/><circle cx="264" cy="432" r="2.3" class="rl" style="animation-delay:0.385s"/><circle cx="296" cy="414" r="2.3" class="rl" style="animation-delay:0.440s"/><circle cx="296" cy="432" r="2.3" class="rl" style="animation-delay:0.440s"/><circle cx="328" cy="414" r="2.3" class="rl" style="animation-delay:0.495s"/><circle cx="328" cy="432" r="2.3" class="rl" style="animation-delay:0.495s"/><circle cx="360" cy="414" r="2.3" class="rl" style="animation-delay:0.550s"/><circle cx="360" cy="432" r="2.3" class="rl" style="animation-delay:0.550s"/><circle cx="392" cy="414" r="2.3" class="rl" style="animation-delay:0.605s"/><circle cx="392" cy="432" r="2.3" class="rl" style="animation-delay:0.605s"/><circle cx="424" cy="414" r="2.3" class="rl" style="animation-delay:0.660s"/><circle cx="424" cy="432" r="2.3" class="rl" style="animation-delay:0.660s"/><circle cx="456" cy="414" r="2.3" class="rl" style="animation-delay:0.715s"/><circle cx="456" cy="432" r="2.3" class="rl" style="animation-delay:0.715s"/><circle cx="488" cy="414" r="2.3" class="rl" style="animation-delay:0.770s"/><circle cx="488" cy="432" r="2.3" class="rl" style="animation-delay:0.770s"/><circle cx="520" cy="414" r="2.3" class="rl" style="animation-delay:0.825s"/><circle cx="520" cy="432" r="2.3" class="rl" style="animation-delay:0.825s"/><circle cx="552" cy="414" r="2.3" class="rl" style="animation-delay:0.880s"/><circle cx="552" cy="432" r="2.3" class="rl" style="animation-delay:0.880s"/><circle cx="584" cy="414" r="2.3" class="rl" style="animation-delay:0.935s"/><circle cx="584" cy="432" r="2.3" class="rl" style="animation-delay:0.935s"/><circle cx="616" cy="414" r="2.3" class="rl" style="animation-delay:0.990s"/><circle cx="616" cy="432" r="2.3" class="rl" style="animation-delay:0.990s"/><circle cx="648" cy="414" r="2.3" class="rl" style="animation-delay:1.045s"/><circle cx="648" cy="432" r="2.3" class="rl" style="animation-delay:1.045s"/><circle cx="680" cy="414" r="2.3" class="rl" style="animation-delay:1.100s"/><circle cx="680" cy="432" r="2.3" class="rl" style="animation-delay:1.100s"/><circle cx="712" cy="414" r="2.3" class="rl" style="animation-delay:1.155s"/><circle cx="712" cy="432" r="2.3" class="rl" style="animation-delay:1.155s"/><circle cx="744" cy="414" r="2.3" class="rl" style="animation-delay:1.210s"/><circle cx="744" cy="432" r="2.3" class="rl" style="animation-delay:1.210s"/><circle cx="776" cy="414" r="2.3" class="rl" style="animation-delay:1.265s"/><circle cx="776" cy="432" r="2.3" class="rl" style="animation-delay:1.265s"/><circle cx="808" cy="414" r="2.3" class="rl" style="animation-delay:1.320s"/><circle cx="808" cy="432" r="2.3" class="rl" style="animation-delay:1.320s"/><circle cx="840" cy="414" r="2.3" class="rl" style="animation-delay:1.375s"/><circle cx="840" cy="432" r="2.3" class="rl" style="animation-delay:1.375s"/><circle cx="872" cy="414" r="2.3" class="rl" style="animation-delay:1.430s"/><circle cx="872" cy="432" r="2.3" class="rl" style="animation-delay:1.430s"/><circle cx="904" cy="414" r="2.3" class="rl" style="animation-delay:1.485s"/><circle cx="904" cy="432" r="2.3" class="rl" style="animation-delay:1.485s"/><circle cx="936" cy="414" r="2.3" class="rl" style="animation-delay:1.540s"/><circle cx="936" cy="432" r="2.3" class="rl" style="animation-delay:1.540s"/><circle cx="968" cy="414" r="2.3" class="rl" style="animation-delay:1.595s"/><circle cx="968" cy="432" r="2.3" class="rl" style="animation-delay:1.595s"/><circle cx="1000" cy="414" r="2.3" class="rl" style="animation-delay:1.650s"/><circle cx="1000" cy="432" r="2.3" class="rl" style="animation-delay:1.650s"/><circle cx="1032" cy="414" r="2.3" class="rl" style="animation-delay:1.705s"/><circle cx="1032" cy="432" r="2.3" class="rl" style="animation-delay:1.705s"/><circle cx="1064" cy="414" r="2.3" class="rl" style="animation-delay:1.760s"/><circle cx="1064" cy="432" r="2.3" class="rl" style="animation-delay:1.760s"/><circle cx="1096" cy="414" r="2.3" class="rl" style="animation-delay:1.815s"/><circle cx="1096" cy="432" r="2.3" class="rl" style="animation-delay:1.815s"/><circle cx="1128" cy="414" r="2.3" class="rl" style="animation-delay:1.870s"/><circle cx="1128" cy="432" r="2.3" class="rl" style="animation-delay:1.870s"/><circle cx="1160" cy="414" r="2.3" class="rl" style="animation-delay:1.925s"/><circle cx="1160" cy="432" r="2.3" class="rl" style="animation-delay:1.925s"/><circle cx="1192" cy="414" r="2.3" class="rl" style="animation-delay:1.980s"/><circle cx="1192" cy="432" r="2.3" class="rl" style="animation-delay:1.980s"/><circle cx="1224" cy="414" r="2.3" class="rl" style="animation-delay:2.035s"/><circle cx="1224" cy="432" r="2.3" class="rl" style="animation-delay:2.035s"/>
+</g>
+</svg>

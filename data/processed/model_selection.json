@@ -1,0 +1,28 @@
+{
+  "frozen_on": "2026-12-03 21:29",
+  "final_model": "combo_ols",
+  "combination_members": [
+    "uc_B",
+    "lgbm",
+    "airline_B"
+  ],
+  "combination_method": "geometric mean of monthly totals (mean in log space), point and interval bounds",
+  "reconciliation": "ols",
+  "cv_mase": {
+    "final": 0.6916,
+    "combo_unreconciled": 0.6955,
+    "uc_B": 0.7137,
+    "lgbm": 0.7441,
+    "airline_B": 0.7498,
+    "seasonal_naive": 0.9037
+  },
+  "holdout_models": [
+    "seasonal_naive",
+    "airline_B",
+    "uc_B",
+    "lgbm",
+    "combo",
+    "combo_ols",
+    "uc_B_events (ex-ante, ex-post)"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "frozen_on": "2026-12-03 22:17",
+  "series": [
+    "freight_tonnes_domestic",
+    "freight_tonnes_international",
+    "freight_tonnes_total"
+  ],
+  "final_model": "uc_F_mint",
+  "base_forecast": "uc_F",
+  "reconciliation": "mint",
+  "combination_members": [
+    "uc_F",
+    "airline_F",
+    "ets_damped"
+  ],
+  "combination_method": "geometric mean of monthly totals (mean in log space), point and interval bounds",
+  "best_single_model": "uc_F",
+  "designs": {
+    "seasonal_naive": "A",
+    "ets_damped": "A",
+    "airline_A": "A",
+    "airline_B": "B",
+    "airline_F": "F",
+    "uc_B": "B",
+    "uc_F": "F",
+    "lgbm": "B"
+  },
+  "freight_covid_months_missing_in_design_F": [
+    "2020-03-01",
+    "2020-08-01"
+  ],
+  "cv_mase": {
+    "uc_F_mint": 0.581,
+    "combo": 0.6298,
+    "uc_F": 0.5803,
+    "airline_F": 0.5945,
+    "ets_damped": 0.7799,
+    "seasonal_naive": 0.9546
+  },
+  "holdout_models": [
+    "airline_F",
+    "combo",
+    "ets_damped",
+    "seasonal_naive",
+    "uc_F",
+    "uc_F_mint"
+  ]
+}

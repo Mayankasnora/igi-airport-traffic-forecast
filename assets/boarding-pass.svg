@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" width="900" height="240" role="img" aria-labelledby="pt pd">
+<title id="pt">Boarding pass: open the live presentation</title>
+<desc id="pd">A boarding pass from DEL to 2027. Click it to open the 23-slide presentation in your browser.</desc>
+<style>
+.mono{font-family:'JetBrains Mono','Cascadia Mono',Consolas,'SFMono-Regular',Menlo,monospace}
+.cond{font-family:'Barlow Condensed',Bahnschrift,'Arial Narrow','Roboto Condensed','Helvetica Neue',Arial,sans-serif;font-weight:700}
+.flow{animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(325px,104px)}50%{transform:translate(325px,100px)}}
+.shine{animation:shine 5s ease-in-out 1s infinite}
+@keyframes shine{0%{transform:translateX(-260px) skewX(-20deg)}35%,100%{transform:translateX(900px) skewX(-20deg)}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.blink{animation:blink 1.1s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.flow,.bob,.shine,.pulse,.blink{animation:none} .shine{display:none} .bob{transform:translate(325px,104px)}}
+</style>
+<defs>
+  <linearGradient id="amb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC94D"/><stop offset="1" stop-color="#FFB61F"/></linearGradient>
+  <mask id="cut"><rect width="900" height="240" rx="18" fill="#fff"/><circle cx="650" cy="0" r="15" fill="#000"/><circle cx="650" cy="240" r="15" fill="#000"/></mask>
+  <clipPath id="body"><rect width="650" height="240"/></clipPath>
+</defs>
+<g mask="url(#cut)">
+  <rect width="650" height="240" fill="url(#amb)"/>
+  <rect x="650" width="250" height="240" fill="#0B1526"/>
+  <g clip-path="url(#body)"><rect y="-20" width="90" height="280" fill="#fff" opacity=".28" class="shine"/></g>
+
+  <text x="36" y="44" class="mono" font-size="14" font-weight="700" fill="#14110A" letter-spacing="4">BOARDING PASS</text>
+  <text x="586" y="45" class="cond" font-size="19" fill="#14110A" letter-spacing="2" text-anchor="end">IGI FORECAST AIR</text>
+  <g transform="translate(606 39)"><g transform="rotate(90) scale(0.833) translate(-12 -12)"><path d="M12 1.8c.8 0 1.3.9 1.3 1.9V9l7.9 4.6v2.1l-7.9-2.5v5.3l2.3 1.7v1.7L12 20.8l-3.6 1.1v-1.7l2.3-1.7v-5.3l-7.9 2.5v-2.1L10.7 9V3.7c0-1 .5-1.9 1.3-1.9z" fill="#14110A" /></g></g>
+  <line x1="36" x2="616" y1="60" y2="60" stroke="rgba(20,17,10,.28)"/>
+
+  <text x="32" y="142" class="cond" font-size="84" fill="#14110A">DEL</text>
+  <text x="36" y="166" class="mono" font-size="12" fill="rgba(20,17,10,.72)" letter-spacing="1.5">DELHI IGI · DATA TO OCT 2026</text>
+  <text x="620" y="142" class="cond" font-size="84" fill="#14110A" text-anchor="end">2027</text>
+  <text x="616" y="166" class="mono" font-size="12" fill="rgba(20,17,10,.72)" letter-spacing="1.5" text-anchor="end">FORECAST TO DEC 2027</text>
+  <line x1="188" x2="462" y1="104" y2="104" stroke="rgba(20,17,10,.5)" stroke-width="2" stroke-dasharray="4 6" class="flow"/>
+  <g class="bob" transform="translate(325 104)"><circle r="21" fill="url(#amb)"/><g transform="rotate(90) scale(1.333) translate(-12 -12)"><path d="M12 1.8c.8 0 1.3.9 1.3 1.9V9l7.9 4.6v2.1l-7.9-2.5v5.3l2.3 1.7v1.7L12 20.8l-3.6 1.1v-1.7l2.3-1.7v-5.3l-7.9 2.5v-2.1L10.7 9V3.7c0-1 .5-1.9 1.3-1.9z" fill="#14110A" /></g></g>
+
+  <g class="mono" font-size="10.5" font-weight="700" fill="rgba(20,17,10,.6)" letter-spacing="2">
+    <text x="36" y="196">PASSENGER</text><text x="196" y="196">FLIGHT</text><text x="330" y="196">SLIDES</text><text x="446" y="196">BOARDING</text>
+  </g>
+  <g class="cond" font-size="23" fill="#14110A">
+    <text x="36" y="222">YOU</text><text x="196" y="222">IG 05</text><text x="330" y="222">23</text><text x="446" y="222" class="blink">NOW</text>
+  </g>
+
+  <line x1="650" x2="650" y1="18" y2="222" stroke="rgba(234,240,248,.35)" stroke-dasharray="5 6"/>
+  <text x="676" y="44" class="mono" font-size="11" fill="#FFC233" letter-spacing="2">GATE</text>
+  <text x="676" y="86" class="cond" font-size="42" fill="#EAF0F8">01</text>
+  <text x="874" y="44" class="mono" font-size="11" fill="#FFC233" letter-spacing="2" text-anchor="end">SEAT</text>
+  <text x="874" y="86" class="cond" font-size="42" fill="#EAF0F8" text-anchor="end">1A</text>
+  <rect x="676.0" y="100" width="2.1" height="58" fill="#EAF0F8"/><rect x="680.7" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="685.1" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="690.7" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="694.5" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="700.1" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="706.6" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="711.9" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="714.5" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="721.0" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="726.6" y="100" width="2.1" height="58" fill="#EAF0F8"/><rect x="730.1" y="100" width="2.1" height="58" fill="#EAF0F8"/><rect x="733.6" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="738.0" y="100" width="2.1" height="58" fill="#EAF0F8"/><rect x="741.5" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="745.3" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="749.1" y="100" width="2.1" height="58" fill="#EAF0F8"/><rect x="752.6" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="755.2" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="760.5" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="763.1" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="765.7" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="768.3" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="773.6" y="100" width="2.1" height="58" fill="#EAF0F8"/><rect x="778.3" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="783.6" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="788.9" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="795.4" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="801.9" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="806.3" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="810.1" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="815.4" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="821.0" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="825.4" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="831.9" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="835.7" y="100" width="2.1" height="58" fill="#EAF0F8"/><rect x="840.4" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="846.0" y="100" width="2.1" height="58" fill="#EAF0F8"/><rect x="849.5" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="852.1" y="100" width="3.9" height="58" fill="#EAF0F8"/><rect x="858.6" y="100" width="1.2" height="58" fill="#EAF0F8"/><rect x="862.4" y="100" width="3.0" height="58" fill="#EAF0F8"/><rect x="866.8" y="100" width="3.9" height="58" fill="#EAF0F8"/>
+  <g class="pulse"><circle cx="694" cy="201" r="17" fill="#FFC233"/><path d="M688 192.5 L701.5 201 L688 209.5 Z" fill="#14110A"/></g>
+  <text x="721" y="198" class="mono" font-size="11.5" font-weight="700" fill="#FFC233" letter-spacing=".6">BOARD THE LIVE DECK</text>
+  <text x="721" y="216" class="mono" font-size="9.5" fill="#6F8199" letter-spacing=".3">press F for full screen</text>
+</g>
+</svg>
