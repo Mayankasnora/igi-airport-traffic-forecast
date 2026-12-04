@@ -911,11 +911,38 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
       </div>
     </section>
     <!-- =====================================================
+         SLIDE 16 — THE FORECAST
+         ===================================================== -->
+    <section class="slide" data-id="f1" data-steps="1">
+      <div class="abs eda-head">
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 16</b><span>THE FORECAST</span></span></div>
+        <h1 class="eda-title rise" style="--d:.15s">Next year is <em>flat</em>: domestic dips after Noida opened</h1>
+      </div>
+
+      <div class="abs panel main rise" style="--d:.35s">
+        <div class="ch-head">
+          <div class="ch-title">Monthly passengers, millions<span>Actual to Oct 2026 · final model's forecast to Dec 2027</span></div>
+          <div class="chips no-advance" id="f1chips"><button class="chip on" data-seg="total" tabindex="-1">TOTAL</button><button class="chip" data-seg="domestic" tabindex="-1">DOMESTIC</button><button class="chip" data-seg="international" tabindex="-1">INTERNATIONAL</button></div>
+        </div>
+        <div class="legend" style="justify-content:flex-start;margin-top:10px"><span><i style="background:#2BC4BF"></i>Actual</span><span><i class="dash" style="border-color:#FFC233"></i>Forecast</span><span><i class="sw" style="background:rgba(255,194,51,.34)"></i>80% range</span></div>
+        <svg class="eda-svg" id="f1c" viewBox="0 0 1146 560" width="1146" height="560"></svg>
+      </div>
+
+      <div class="abs panel evid few" data-step="1">
+        <div class="ev srise" style="--d:0s"><div class="ev-k">THE SPLIT</div><div class="ev-big">−2.6% <small>vs</small> +5.5%</div>
+          <div class="ev-lbl">Domestic vs international</div><div class="ev-tag">Domestic back to 3–6% growth from Jul 2027</div></div>
+        <div class="ev srise" style="--d:.12s"><div class="ev-k">HOW SURE</div><div class="ev-big">±5%</div>
+          <div class="ev-lbl">Typical error a year ahead: the model cannot tell −0.4% from +2%</div><div class="ev-tag">Holdout year: 4.7%</div></div>
+        <div class="ev-model srise" style="--d:.3s"><b>WHAT IT MEANS →</b>A pause, not a decline. The Noida effect rests on five months of data, so domestic is the number to watch.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
          SLIDE 17 — FORECAST BOARD
          ===================================================== -->
     <section class="slide" data-id="f2" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 16</b><span>FORECAST BOARD</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 17</b><span>FORECAST BOARD</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">International up, domestic down, <em>in every measure</em></h1>
       </div>
 
@@ -940,7 +967,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="f3" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 17</b><span>CAPACITY</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 18</b><span>CAPACITY</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">The terminal fills <em>before the runway</em></h1>
       </div>
 
@@ -967,7 +994,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="f4" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 18</b><span>WHAT COVID COST</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 19</b><span>WHAT COVID COST</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">COVID cost <em>92–109 million passengers</em></h1>
       </div>
 
@@ -998,7 +1025,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="lim">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 19</b><span>LIMITS</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 20</b><span>LIMITS</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">What this forecast <em>cannot tell you</em></h1>
       </div>
 
@@ -1023,7 +1050,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="f5" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 20</b><span>TAKEAWAYS</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 21</b><span>TAKEAWAYS</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">Flat for a year, <em>full within five</em> if growth holds</h1>
       </div>
 
@@ -1930,10 +1957,63 @@ STEP.m6={1:()=>{
    forecasts_freight_monthly.csv (uc_F_mint), capacity_scenarios.csv,
    counterfactual_summary.csv and igi_monthly.csv
    ============================================================ */
-const FIN={"board":{"passengers_total":{"last":80572298,"next":80241529,"pct":-0.4},"passengers_domestic":{"last":58707051,"next":57178652,"pct":-2.6},"passengers_international":{"last":21865247,"next":23062877,"pct":5.5},"aircraft_movements_total":{"last":489966,"next":492352,"pct":0.5},"aircraft_movements_domestic":{"last":368446,"next":361850,"pct":-1.8},"aircraft_movements_international":{"last":121520,"next":130503,"pct":7.4},"freight_tonnes_total":{"last":1238833,"next":1338325,"pct":8.0},"freight_tonnes_domestic":{"last":417712,"next":396400,"pct":-5.1},"freight_tonnes_international":{"last":821121,"next":941926,"pct":14.7}},"hist":{"pax_m":[57.7,65.7,69.2,67.3,22.6,39.3,65.3,73.7,79.3,78.7],"term":[62.8,72.3,71.7,77.0,42.0,59.8,75.1,79.0,87.6,90.7],"rw":[57.6,63.6,64.6,67.2,47.8,59.0,61.8,63.1,66.8,70.8]},"est":{"term":86.3,"rw":70.6,"pax_m":79.4},"sc":{"Baseline":{"term":{"v":[87.9,91.6,95.5,99.6,103.9,108.3,113.0,117.8],"lo":[86.1,85.7,85.2,84.8,84.3,83.9,83.5,83.0],"hi":[89.6,98.1,107.4,117.5,128.6,140.8,154.1,168.7]},"rw":{"v":[70.3,72.4,74.5,76.8,79.1,81.4,83.9,86.4],"lo":[69.1,68.5,67.9,67.2,66.6,66.0,65.4,64.8],"hi":[71.5,76.6,82.1,88.0,94.3,101.1,108.4,116.1]},"pax_m":{"v":[81.9,85.2,88.8,92.6,96.8,100.7,105.0,109.5],"lo":[80.3,79.6,79.2,78.8,78.6,78.0,77.6,77.2],"hi":[83.6,91.2,99.8,109.2,119.9,130.9,143.2,156.8]}},"Recovery":{"term":{"v":[88.4,93.7,99.3,105.2,111.4,118.1,125.1,132.5],"lo":[87.0,88.5,90.1,91.8,93.4,95.1,96.8,98.6],"hi":[90.0,99.3,109.6,121.0,133.6,147.5,162.8,179.7]},"rw":{"v":[70.6,73.6,76.6,79.8,83.2,86.7,90.3,94.1],"lo":[69.7,70.4,71.1,71.8,72.5,73.2,73.9,74.7],"hi":[71.6,77.0,82.9,89.2,96.0,103.3,111.2,119.6]},"pax_m":{"v":[82.4,87.1,92.3,97.8,103.8,109.7,116.3,123.2],"lo":[81.1,82.3,83.8,85.3,87.1,88.4,90.0,91.6],"hi":[83.9,92.3,101.9,112.5,124.5,137.1,151.4,167.1]}},"Damped":{"term":{"v":[87.5,89.2,89.8,90.1,90.2,90.2,90.2,90.3],"lo":[86.2,86.0,85.9,85.9,85.8,85.8,85.8,85.8],"hi":[89.0,92.5,94.0,94.6,94.8,94.9,95.0,95.0]},"rw":{"v":[70.1,71.0,71.4,71.5,71.6,71.6,71.6,71.6],"lo":[69.2,68.9,68.8,68.8,68.7,68.7,68.7,68.7],"hi":[71.1,73.2,74.1,74.5,74.6,74.7,74.7,74.7]},"pax_m":{"v":[81.6,82.9,83.5,83.7,84.1,83.9,83.9,83.9],"lo":[80.3,79.9,79.8,79.8,80.0,79.8,79.8,79.8],"hi":[82.9,86.0,87.4,87.9,88.4,88.3,88.3,88.3]}},"Noida diversion":{"term":{"v":[87.9,91.9,96.0,100.3,104.8,109.5,114.5,119.6],"lo":[86.8,88.0,89.2,90.4,91.6,92.9,94.1,95.4],"hi":[89.1,96.1,103.6,111.8,120.6,130.1,140.4,151.5]},"rw":{"v":[70.3,72.6,74.9,77.3,79.8,82.3,85.0,87.7],"lo":[69.6,70.1,70.6,71.1,71.6,72.1,72.7,73.2],"hi":[71.1,75.3,79.7,84.4,89.4,94.7,100.4,106.5]},"pax_m":{"v":[82.0,85.4,89.2,93.2,97.7,101.8,106.4,111.2],"lo":[80.9,81.8,82.9,84.0,85.4,86.3,87.5,88.7],"hi":[83.0,89.3,96.3,103.9,112.4,120.9,130.5,140.8]}},"Airspace normalises":{"term":{"v":[91.1,96.5,102.3,108.3,114.7,121.6,128.8,136.4],"lo":[89.6,91.2,92.9,94.5,96.2,98.0,99.7,101.5],"hi":[92.7,102.3,112.9,124.6,137.5,151.8,167.6,184.9]},"rw":{"v":[71.2,74.2,77.3,80.6,83.9,87.5,91.1,94.9],"lo":[70.3,71.0,71.7,72.4,73.1,73.9,74.6,75.3],"hi":[72.2,77.7,83.6,90.0,96.9,104.3,112.2,120.8]},"pax_m":{"v":[84.9,89.7,95.1,100.7,107.0,113.0,119.7,126.8],"lo":[83.5,84.8,86.3,87.9,89.7,91.1,92.7,94.4],"hi":[86.4,95.1,105.0,115.8,128.2,141.1,155.8,171.9]}}},"cf":{"ets_damped_jet":{"lost":92.24,"lo":74.68,"hi":112.33,"old_g":1.2,"adj_g":7.24,"pct":96},"airline_jet":{"lost":105.45,"lo":83.24,"hi":131.62,"old_g":9.8,"adj_g":7.99,"pct":58},"uc_jet":{"lost":105.66,"lo":83.74,"hi":131.48,"old_g":10.8,"adj_g":7.56,"pct":57},"ets_jet":{"lost":108.68,"lo":88.37,"hi":132.01,"old_g":13.5,"adj_g":7.48,"pct":50}},"y2019":68.5};
+const FIN={"F":{"total":{"median":[6.806,7.022,6.973,6.601,6.887,6.568,6.663,6.483,6.34,6.398,6.373,6.795,7.077,7.304],"lo80":[6.498,6.576,6.432,6.022,6.237,5.92,5.959,5.76,5.612,5.66,5.621,5.954,6.047,6.193],"hi80":[7.14,7.514,7.579,7.256,7.629,7.314,7.48,7.325,7.191,7.263,7.256,7.788,8.33,8.663],"lo95":[6.326,6.342,6.131,5.729,5.887,5.586,5.607,5.375,5.214,5.206,5.17,5.478,5.543,5.652],"hi95":[7.347,7.807,7.974,7.651,8.112,7.778,7.978,7.881,7.777,7.934,7.928,8.507,9.131,9.548]},"domestic":{"median":[4.84,4.935,4.879,4.703,4.938,4.736,4.856,4.642,4.485,4.557,4.523,4.831,5.004,5.094],"lo80":[4.585,4.572,4.442,4.23,4.405,4.202,4.271,4.05,3.893,3.953,3.908,4.144,4.155,4.187],"hi80":[5.112,5.33,5.362,5.232,5.539,5.343,5.525,5.324,5.169,5.256,5.236,5.633,6.029,6.196],"lo95":[4.449,4.395,4.216,4.006,4.135,3.944,3.996,3.756,3.594,3.609,3.569,3.785,3.775,3.788],"hi95":[5.279,5.561,5.669,5.546,5.926,5.719,5.935,5.771,5.63,5.791,5.769,6.206,6.685,6.906]},"international":{"median":[1.967,2.086,2.095,1.898,1.949,1.832,1.807,1.84,1.856,1.841,1.85,1.964,2.072,2.21],"lo80":[1.881,1.953,1.93,1.728,1.761,1.647,1.611,1.631,1.638,1.625,1.628,1.717,1.772,1.875],"hi80":[2.055,2.226,2.27,2.081,2.154,2.034,2.023,2.073,2.097,2.082,2.098,2.242,2.414,2.593],"lo95":[1.832,1.885,1.84,1.642,1.66,1.551,1.512,1.519,1.521,1.491,1.495,1.576,1.627,1.714],"hi95":[2.113,2.311,2.388,2.194,2.29,2.164,2.159,2.231,2.267,2.275,2.292,2.449,2.642,2.851]}},"board":{"passengers_total":{"last":80572298,"next":80241529,"pct":-0.4},"passengers_domestic":{"last":58707051,"next":57178652,"pct":-2.6},"passengers_international":{"last":21865247,"next":23062877,"pct":5.5},"aircraft_movements_total":{"last":489966,"next":492352,"pct":0.5},"aircraft_movements_domestic":{"last":368446,"next":361850,"pct":-1.8},"aircraft_movements_international":{"last":121520,"next":130503,"pct":7.4},"freight_tonnes_total":{"last":1238833,"next":1338325,"pct":8.0},"freight_tonnes_domestic":{"last":417712,"next":396400,"pct":-5.1},"freight_tonnes_international":{"last":821121,"next":941926,"pct":14.7}},"hist":{"pax_m":[57.7,65.7,69.2,67.3,22.6,39.3,65.3,73.7,79.3,78.7],"term":[62.8,72.3,71.7,77.0,42.0,59.8,75.1,79.0,87.6,90.7],"rw":[57.6,63.6,64.6,67.2,47.8,59.0,61.8,63.1,66.8,70.8]},"est":{"term":86.3,"rw":70.6,"pax_m":79.4},"sc":{"Baseline":{"term":{"v":[87.9,91.6,95.5,99.6,103.9,108.3,113.0,117.8],"lo":[86.1,85.7,85.2,84.8,84.3,83.9,83.5,83.0],"hi":[89.6,98.1,107.4,117.5,128.6,140.8,154.1,168.7]},"rw":{"v":[70.3,72.4,74.5,76.8,79.1,81.4,83.9,86.4],"lo":[69.1,68.5,67.9,67.2,66.6,66.0,65.4,64.8],"hi":[71.5,76.6,82.1,88.0,94.3,101.1,108.4,116.1]},"pax_m":{"v":[81.9,85.2,88.8,92.6,96.8,100.7,105.0,109.5],"lo":[80.3,79.6,79.2,78.8,78.6,78.0,77.6,77.2],"hi":[83.6,91.2,99.8,109.2,119.9,130.9,143.2,156.8]}},"Recovery":{"term":{"v":[88.4,93.7,99.3,105.2,111.4,118.1,125.1,132.5],"lo":[87.0,88.5,90.1,91.8,93.4,95.1,96.8,98.6],"hi":[90.0,99.3,109.6,121.0,133.6,147.5,162.8,179.7]},"rw":{"v":[70.6,73.6,76.6,79.8,83.2,86.7,90.3,94.1],"lo":[69.7,70.4,71.1,71.8,72.5,73.2,73.9,74.7],"hi":[71.6,77.0,82.9,89.2,96.0,103.3,111.2,119.6]},"pax_m":{"v":[82.4,87.1,92.3,97.8,103.8,109.7,116.3,123.2],"lo":[81.1,82.3,83.8,85.3,87.1,88.4,90.0,91.6],"hi":[83.9,92.3,101.9,112.5,124.5,137.1,151.4,167.1]}},"Damped":{"term":{"v":[87.5,89.2,89.8,90.1,90.2,90.2,90.2,90.3],"lo":[86.2,86.0,85.9,85.9,85.8,85.8,85.8,85.8],"hi":[89.0,92.5,94.0,94.6,94.8,94.9,95.0,95.0]},"rw":{"v":[70.1,71.0,71.4,71.5,71.6,71.6,71.6,71.6],"lo":[69.2,68.9,68.8,68.8,68.7,68.7,68.7,68.7],"hi":[71.1,73.2,74.1,74.5,74.6,74.7,74.7,74.7]},"pax_m":{"v":[81.6,82.9,83.5,83.7,84.1,83.9,83.9,83.9],"lo":[80.3,79.9,79.8,79.8,80.0,79.8,79.8,79.8],"hi":[82.9,86.0,87.4,87.9,88.4,88.3,88.3,88.3]}},"Noida diversion":{"term":{"v":[87.9,91.9,96.0,100.3,104.8,109.5,114.5,119.6],"lo":[86.8,88.0,89.2,90.4,91.6,92.9,94.1,95.4],"hi":[89.1,96.1,103.6,111.8,120.6,130.1,140.4,151.5]},"rw":{"v":[70.3,72.6,74.9,77.3,79.8,82.3,85.0,87.7],"lo":[69.6,70.1,70.6,71.1,71.6,72.1,72.7,73.2],"hi":[71.1,75.3,79.7,84.4,89.4,94.7,100.4,106.5]},"pax_m":{"v":[82.0,85.4,89.2,93.2,97.7,101.8,106.4,111.2],"lo":[80.9,81.8,82.9,84.0,85.4,86.3,87.5,88.7],"hi":[83.0,89.3,96.3,103.9,112.4,120.9,130.5,140.8]}},"Airspace normalises":{"term":{"v":[91.1,96.5,102.3,108.3,114.7,121.6,128.8,136.4],"lo":[89.6,91.2,92.9,94.5,96.2,98.0,99.7,101.5],"hi":[92.7,102.3,112.9,124.6,137.5,151.8,167.6,184.9]},"rw":{"v":[71.2,74.2,77.3,80.6,83.9,87.5,91.1,94.9],"lo":[70.3,71.0,71.7,72.4,73.1,73.9,74.6,75.3],"hi":[72.2,77.7,83.6,90.0,96.9,104.3,112.2,120.8]},"pax_m":{"v":[84.9,89.7,95.1,100.7,107.0,113.0,119.7,126.8],"lo":[83.5,84.8,86.3,87.9,89.7,91.1,92.7,94.4],"hi":[86.4,95.1,105.0,115.8,128.2,141.1,155.8,171.9]}}},"cf":{"ets_damped_jet":{"lost":92.24,"lo":74.68,"hi":112.33,"old_g":1.2,"adj_g":7.24,"pct":96},"airline_jet":{"lost":105.45,"lo":83.24,"hi":131.62,"old_g":9.8,"adj_g":7.99,"pct":58},"uc_jet":{"lost":105.66,"lo":83.74,"hi":131.48,"old_g":10.8,"adj_g":7.56,"pct":57},"ets_jet":{"lost":108.68,"lo":88.37,"hi":132.01,"old_g":13.5,"adj_g":7.48,"pct":50}},"y2019":68.5};
 const FYL=k=>{const y=2016+k;return `FY${y}-${String((y+1)%100).padStart(2,'0')}`;};
+function niceGrid(lo,hi){
+  for(const s of [0.1,0.2,0.25,0.5,1]){const a=Math.floor(lo/s)*s,b=Math.ceil(hi/s)*s;if((b-a)/s<=7)return {a,b,s};}
+  return {a:Math.floor(lo),b:Math.ceil(hi),s:1};
+}
 // flat-topped bar, for a solid part under a lighter range part
 const rectV=(cx,base,end,bw)=>Math.abs(end-base)<0.5?'':`M${cx-bw/2} ${base}V${end}H${cx+bw/2}V${base}Z`;
+
+/* ---------- SLIDE 16 — monthly forecast with ranges ---------- */
+let f1seg='total';
+function buildFc(svg,seg,dur){
+  svg.innerHTML='';
+  const H={total:PAX_TOTAL,domestic:PAX_DOM,international:PAX_INTL}[seg],F=FIN.F[seg],B=FIN.board['passengers_'+seg];
+  const i0=84,io=129,iE=143,W=1146,X0=60,X1=1110,Ytop=34,Y0=420,x=i=>X0+(i-i0)*(X1-X0)/(iE-i0),half=(X1-X0)/(iE-i0)/2;
+  const hv=H.slice(i0,io+1),{a,b,s}=niceGrid(Math.min(...hv,...F.lo80),Math.max(...hv,...F.hi80));
+  const y=lin(a,b,Y0,Ytop),g=el('g',{},svg),grid=[];for(let v=a;v<=b+1e-9;v+=s)grid.push(+v.toFixed(2));
+  el('rect',{x:x(io),y:Ytop-8,width:X1-x(io)+8,height:Y0-Ytop+8,fill:'rgba(255,194,51,.04)'},g);
+  gridY(g,X0,X1,grid,y,v=>v.toFixed(s===0.25?2:1));
+  [[84,'2023'],[96,'2024'],[108,'2025'],[120,'2026'],[132,'2027']].forEach(([i,t])=>txt(g,x(i),Y0+24,t,'ax','middle'));
+  el('line',{x1:x(io),x2:x(io),y1:Ytop-16,y2:Y0,stroke:'rgba(234,240,248,.5)','stroke-dasharray':'4 4'},g);
+  txt(g,x(io)+10,Ytop-10,'FORECAST FROM NOV 2026 →','lbl-m');
+  el('line',{x1:x(125),x2:x(125),y1:Ytop,y2:Y0,stroke:'rgba(234,240,248,.32)','stroke-dasharray':'2 4'},g);
+  txt(g,x(125)-8,Y0-12,'NOIDA OPENS','lbl-m','end');
+  const a0=H[io],fx=k=>x(io+1+k);
+  const band=(lo,hi,fill)=>el('path',{d:P([[x(io),y(a0)],...hi.map((v,k)=>[fx(k),y(v)]),...lo.map((v,k)=>[fx(k),y(v)]).reverse()])+'Z',fill},g);
+  const b80=band(F.lo80,F.hi80,'rgba(255,194,51,.30)');
+  const fl=el('g',{},g);
+  el('path',{d:P([[x(io),y(a0)],...F.median.map((v,k)=>[fx(k),y(v)])]),fill:'none',stroke:MC.fin,'stroke-width':2.5,'stroke-dasharray':'8 6'},fl);
+  F.median.forEach((v,k)=>dot(fl,fx(k),y(v),MC.fin,4));
+  const hist=el('g',{},g);
+  el('path',{d:P(hv.map((v,k)=>[x(i0+k),y(v)])),fill:'none',stroke:MC.act,'stroke-width':2.5,'stroke-linejoin':'round'},hist);
+  hv.forEach((v,k)=>dot(hist,x(i0+k),y(v),MC.act,3.5));
+  const t1=dur*0.55,t2=dur*0.45;
+  reveal(svg,[hist],X0,x(io),t1,200,e=>e);
+  reveal(svg,[b80,fl],x(io),X1,t2,200+t1,e=>e);
+  // last 12 vs next 12 months, under the axis
+  const PS=Y0+62,xm=x(io)+half,br=el('g',{},g);
+  el('rect',{x:x(118)-half+2,y:PS,width:xm-(x(118)-half)-4,height:8,rx:3,fill:MC.act},br);
+  el('rect',{x:xm+2,y:PS,width:x(141)+half-xm-4,height:8,rx:3,fill:MC.fin},br);
+  txt(br,xm-12,PS-11,`Last 12 months <tspan class="b">${(B.last/1e6).toFixed(1)}M</tspan>`,'lbl-s','end');
+  txt(br,xm+12,PS-11,`Next 12 <tspan class="b">${(B.next/1e6).toFixed(1)}M</tspan> (${sgn(B.pct,1)}%)`,'lbl-s');
+  fadeAt(br,200+dur);
+  lineHover(svg,W,{X0,X1,Ytop,Y0,n:iE-i0+1,xOf:k=>x(i0+k),
+    dots:k=>{const i=i0+k;return i<=io?[{y:y(H[i]),c:MC.act}]:[{y:y(F.median[i-io-1]),c:MC.fin}];},
+    lines:k=>{const i=i0+k;if(i<=io)return [monthLabel(i),`Actual    ${H[i].toFixed(2)}M`];
+      const j=i-io-1;return [monthLabel(i),`Forecast  ${F.median[j].toFixed(2)}M`,`80% range ${F.lo80[j].toFixed(2)}–${F.hi80[j].toFixed(2)}M`,`95% range ${F.lo95[j].toFixed(2)}–${F.hi95[j].toFixed(2)}M`];}});
+}
+document.querySelectorAll('#f1chips .chip').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();b.blur();
+  document.querySelectorAll('#f1chips .chip').forEach(c=>c.classList.toggle('on',c===b));
+  f1seg=b.dataset.seg;buildFc(document.getElementById('f1c'),f1seg,1300);
+}));
+ENTER.f1=()=>{
+  f1seg='total';document.querySelectorAll('#f1chips .chip').forEach(c=>c.classList.toggle('on',c.dataset.seg==='total'));
+  buildFc(document.getElementById('f1c'),'total',2600);
+};
 
 /* ---------- SLIDE 17 — forecast board, last 12 vs next 12 months ---------- */
 const FBZ=220,FBK=24;
