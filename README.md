@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/"><img src="assets/boarding-pass.svg" width="720" alt="Boarding pass from DEL to 2027, flight IG 05, 23 slides, boarding now. Select it to open the live deck."></a>
+  <a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/"><img src="assets/boarding-pass.svg" width="720" alt="Boarding pass from DEL to 2027, flight IG 05, 22 slides, boarding now. Select it to open the live deck."></a>
 </p>
 
 > 📢 **Ladies and gentlemen, this is your captain speaking.** Today's flight forecasts monthly **passengers**, **aircraft movements** and **freight** at Delhi's Indira Gandhi International Airport (DEL), from 354 Airports Authority of India reports covering January 2016 to October 2026. We cruise 12 months ahead, then look out to FY2034-35 to see when the airport fills up. Expect some turbulence on the route: a pandemic, a runway closure, a closed airspace and a new airport next door.
@@ -70,7 +70,7 @@
 
 ## 🎫 Board the deck
 
-The 23-slide presentation runs straight from GitHub Pages, so there is nothing to download or install. Open it, press <kbd>F</kbd> for full screen, and present.
+The 22-slide presentation runs straight from GitHub Pages, so there is nothing to download or install. Open it, press <kbd>F</kbd> for full screen, and present.
 
 <p align="center">
   <a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/"><b>▶&nbsp; Board the live deck</b></a>
@@ -83,26 +83,26 @@ The 23-slide presentation runs straight from GitHub Pages, so there is nothing t
 | jump to the first or last slide | <kbd>Home</kbd> <kbd>End</kbd> |
 | go full screen | <kbd>F</kbd> |
 | present from a phone or tablet | swipe left or right |
-| open a given slide | add `#` and the slide number to the link, e.g. [`#18`](https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#18) opens the forecast |
+| open a given slide | add `#` and the slide number to the link, e.g. [`#17`](https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#17) opens the forecast |
 
 Many slides build in steps, and each press reveals the next one. The deck scales to fit any screen and follows your system's reduced-motion setting. It is a single self-contained file, [`presentation/igi_forecast_deck.html`](presentation/igi_forecast_deck.html), so a downloaded copy also works offline in any modern browser.
 
 <table>
   <tr>
     <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#1"><img src="assets/slides/slide-01-intro.jpg" alt="Slide 1: the title slide, with a departures board"></a><br><sub><b>SLIDE 01</b> · How many passengers, flights and tonnes of cargo?</sub></td>
-    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#6"><img src="assets/slides/slide-06-covid-break.jpg" alt="Slide 6: COVID was a break, not a dip"></a><br><sub><b>GATE 05</b> · COVID was a break, not a dip</sub></td>
+    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#5"><img src="assets/slides/slide-05-covid-break.jpg" alt="Slide 5: COVID was a break, not a dip"></a><br><sub><b>GATE 04</b> · COVID was a break, not a dip</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#7"><img src="assets/slides/slide-07-2025-stall.jpg" alt="Slide 7: 2025 stalled on supply shocks, not weak demand"></a><br><sub><b>GATE 06</b> · 2025 stalled on supply shocks, not weak demand</sub></td>
-    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#11"><img src="assets/slides/slide-11-the-test.jpg" alt="Slide 11: Rules first, results second"></a><br><sub><b>GATE 10</b> · Rules first, results second</sub></td>
+    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#6"><img src="assets/slides/slide-06-2025-stall.jpg" alt="Slide 6: 2025 stalled on supply shocks, not weak demand"></a><br><sub><b>GATE 05</b> · 2025 stalled on supply shocks, not weak demand</sub></td>
+    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#10"><img src="assets/slides/slide-10-the-test.jpg" alt="Slide 10: Rules first, results second"></a><br><sub><b>GATE 09</b> · Rules first, results second</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#16"><img src="assets/slides/slide-16-leaderboard.jpg" alt="Slide 16: Three models, one combined forecast"></a><br><sub><b>GATE 15</b> · Three models, one combined forecast</sub></td>
-    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#18"><img src="assets/slides/slide-18-forecast.jpg" alt="Slide 18: Next year is flat: domestic dips after Noida opened"></a><br><sub><b>GATE 17</b> · Next year is flat: domestic dips after Noida opened</sub></td>
+    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#15"><img src="assets/slides/slide-15-leaderboard.jpg" alt="Slide 15: Three models, one combined forecast"></a><br><sub><b>GATE 14</b> · Three models, one combined forecast</sub></td>
+    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#17"><img src="assets/slides/slide-17-forecast.jpg" alt="Slide 17: Next year is flat: domestic dips after Noida opened"></a><br><sub><b>GATE 16</b> · Next year is flat: domestic dips after Noida opened</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#20"><img src="assets/slides/slide-20-capacity.jpg" alt="Slide 20: The terminal fills before the runway"></a><br><sub><b>GATE 19</b> · The terminal fills before the runway</sub></td>
-    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#21"><img src="assets/slides/slide-21-covid-cost.jpg" alt="Slide 21: COVID cost 92 to 109 million passengers"></a><br><sub><b>GATE 20</b> · COVID cost 92–109 million passengers</sub></td>
+    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#19"><img src="assets/slides/slide-19-capacity.jpg" alt="Slide 19: The terminal fills before the runway"></a><br><sub><b>GATE 18</b> · The terminal fills before the runway</sub></td>
+    <td width="50%" valign="top"><a href="https://mayankasnora.github.io/igi-airport-traffic-forecast/presentation/igi_forecast_deck.html#20"><img src="assets/slides/slide-20-covid-cost.jpg" alt="Slide 20: COVID cost 92 to 109 million passengers"></a><br><sub><b>GATE 19</b> · COVID cost 92–109 million passengers</sub></td>
   </tr>
 </table>
 
@@ -159,7 +159,7 @@ flowchart TB
 - **Frozen before the exam:** the final choice was saved to `model_selection.json` before the holdout year (November 2025 – October 2026) was scored, once.
 - **Final model, `combo_ols`:** the equal-weight average, in log space, of the UC model (`uc_B`), LightGBM (`lgbm`) and the airline SARIMA model (`airline_B`), reconciled so that domestic + international = total.
 
-The EDA's job was to propose hypotheses. The backtest decided which of them made it into the model (slide 15, *The EDA proposed, the backtests decided*).
+The EDA's job was to propose hypotheses. The backtest decided which of them made it into the model (slide 14, *The EDA proposed, the backtests decided*).
 
 ## 🏆 Leaderboard
 
@@ -288,7 +288,7 @@ The repo keeps every file byte for byte (see [`.gitattributes`](.gitattributes))
 .
 ├── index.html                        GitHub Pages entry: opens the deck
 ├── presentation/
-│   └── igi_forecast_deck.html        the 23-slide deck, one self-contained file
+│   └── igi_forecast_deck.html        the 22-slide deck, one self-contained file
 ├── notebooks/                        saved with outputs; sources in notebooks/src/
 │   ├── 01_eda.ipynb                  exploratory analysis: the hypotheses
 │   ├── 02_baselines_cv.ipynb         baselines and the rolling-origin backtest

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" width="900" height="240" role="img" aria-labelledby="pt pd">
 <title id="pt">Boarding pass: open the live presentation</title>
-<desc id="pd">A boarding pass from DEL to 2027. Click it to open the 23-slide presentation in your browser.</desc>
+<desc id="pd">A boarding pass from DEL to 2027. Click it to open the 22-slide presentation in your browser.</desc>
 <style>
 .mono{font-family:'JetBrains Mono','Cascadia Mono',Consolas,'SFMono-Regular',Menlo,monospace}
 .cond{font-family:'Barlow Condensed',Bahnschrift,'Arial Narrow','Roboto Condensed','Helvetica Neue',Arial,sans-serif;font-weight:700}
@@ -42,7 +42,7 @@
     <text x="36" y="196">PASSENGER</text><text x="196" y="196">FLIGHT</text><text x="330" y="196">SLIDES</text><text x="446" y="196">BOARDING</text>
   </g>
   <g class="cond" font-size="23" fill="#14110A">
-    <text x="36" y="222">YOU</text><text x="196" y="222">IG 05</text><text x="330" y="222">23</text><text x="446" y="222" class="blink">NOW</text>
+    <text x="36" y="222">YOU</text><text x="196" y="222">IG 05</text><text x="330" y="222">22</text><text x="446" y="222" class="blink">NOW</text>
   </g>
 
   <line x1="650" x2="650" y1="18" y2="222" stroke="rgba(234,240,248,.35)" stroke-dasharray="5 6"/>
