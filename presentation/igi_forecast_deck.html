@@ -888,34 +888,11 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
     </section>
 
     <!-- =====================================================
-         SLIDE 14 — HOLDOUT
-         ===================================================== -->
-    <section class="slide" data-id="m6" data-steps="1">
-      <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 15</b><span>THE HOLDOUT</span></span></div>
-        <h1 class="eda-title rise" style="--d:.15s">One year, scored once: <em>4.7% average error</em></h1>
-      </div>
-
-      <div class="abs panel main rise" style="--d:.35s">
-        <div class="ch-title">Total passengers: the final model's forecast from Oct 2025 vs what happened, millions<span>Forecast made once, with data to Oct 2025</span></div>
-        <div class="legend" style="justify-content:flex-start;margin-top:10px"><span><i style="background:#2BC4BF"></i>Actual</span><span><i class="dash" style="border-color:#FFC233"></i>Final forecast</span><span><i class="sw" style="background:rgba(255,194,51,.34)"></i>80% range</span></div>
-        <svg class="eda-svg" id="m6c" viewBox="0 0 1146 560" width="1146" height="560"></svg>
-      </div>
-
-      <div class="abs panel evid" data-step="1">
-        <div class="ev srise" style="--d:0s"><div class="ev-k">HOLDOUT ERROR, ALL 6 SERIES</div>
-          <svg class="eda-svg" id="m6b" viewBox="0 0 412 250" width="412" height="250"></svg></div>
-        <div class="ev srise" style="--d:.12s"><div class="ev-k">SIZE OF THE MISS</div><div class="ev-big">4.7% <small>a month</small></div>
-          <div class="ev-lbl">Average error of the final model, 6 series × 12 months</div><div class="ev-tag">Passengers alone: 5.0%, against 4.1% for seasonal naive</div></div>
-        <div class="ev-model srise" style="--d:.3s"><b>WHY THE CHOICE STANDS →</b>Airline and UC did better this year, but one start month is weak evidence next to 19. The model was frozen before this test, so it stays.</div>
-      </div>
-    </section>
-    <!-- =====================================================
          SLIDE 16 — THE FORECAST
          ===================================================== -->
     <section class="slide" data-id="f1" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 16</b><span>THE FORECAST</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 15</b><span>THE FORECAST</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">Next year is <em>flat</em>: domestic dips after Noida opened</h1>
       </div>
 
@@ -942,7 +919,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="f2" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 17</b><span>FORECAST BOARD</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 16</b><span>FORECAST BOARD</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">International up, domestic down, <em>in every measure</em></h1>
       </div>
 
@@ -967,7 +944,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="f3" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 18</b><span>CAPACITY</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 17</b><span>CAPACITY</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">The terminal fills <em>before the runway</em></h1>
       </div>
 
@@ -994,7 +971,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="f4" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 19</b><span>WHAT COVID COST</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 18</b><span>WHAT COVID COST</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">COVID cost <em>92–109 million passengers</em></h1>
       </div>
 
@@ -1025,7 +1002,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="lim">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 20</b><span>LIMITS</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 19</b><span>LIMITS</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">What this forecast <em>cannot tell you</em></h1>
       </div>
 
@@ -1050,7 +1027,7 @@ svg tspan.b{font-weight:600;fill:var(--ink)}
          ===================================================== -->
     <section class="slide" data-id="f5" data-steps="1">
       <div class="abs eda-head">
-        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 21</b><span>TAKEAWAYS</span></span></div>
+        <div class="rise" style="--d:.05s"><span class="gate"><b>GATE 20</b><span>TAKEAWAYS</span></span></div>
         <h1 class="eda-title rise" style="--d:.15s">Flat for a year, <em>full within five</em> if growth holds</h1>
       </div>
 
@@ -1667,11 +1644,10 @@ STEP.s8={1:()=>buildACF(document.getElementById('s8b'),EDA.acf,EDA.acf_band,['Ev
    SLIDES 9–14 — modelling. Data: data/processed/cv_results.csv, holdout_results.csv and
    model_selection.json, scored with scripts/ts_lib.py (same MASE, coverage and DM code as the notebooks)
    ============================================================ */
-const MOD={"lb":{"uc_B":{"mase":0.714,"c80":82.0,"c95":94.2},"lgbm":{"mase":0.744,"c80":91.9,"c95":98.8},"airline_B":{"mase":0.75,"c80":82.5,"c95":94.5},"sarima_auto_B":{"mase":0.751,"c80":82.2,"c95":94.4},"uc_B_events":{"mase":0.776,"c80":78.0,"c95":90.6},"ets_damped":{"mase":0.779,"c80":33.9,"c95":48.7},"hybrid_uc_lgbm":{"mase":0.796,"c80":79.0,"c95":90.6},"uc_B_llt":{"mase":0.801,"c80":83.2,"c95":94.3},"seasonal_naive":{"mase":0.904,"c80":82.0,"c95":96.7},"var":{"mase":0.968,"c80":65.1,"c95":84.3},"prophet_B":{"mase":0.984,"c80":40.3,"c95":67.3},"airline_A":{"mase":0.99,"c80":65.2,"c95":85.8},"airline_C":{"mase":1.037,"c80":100.0,"c95":100.0},"uc_A":{"mase":1.08,"c80":50.4,"c95":69.9},"prophet_A":{"mase":2.068,"c80":53.5,"c95":70.3}},"final":{"mase":0.692,"c80":88.3,"c95":96.9},"byh":{"seasonal_naive":[0.919,0.954,0.946,0.916,0.916,0.912,0.902,0.908,0.898,0.895,0.854,0.826],"ets_damped":[0.499,0.67,0.75,0.795,0.796,0.805,0.823,0.854,0.854,0.87,0.842,0.793],"airline_A":[0.414,0.582,0.699,0.783,0.84,0.909,0.974,1.066,1.207,1.363,1.486,1.561],"airline_B":[0.328,0.482,0.576,0.657,0.728,0.782,0.779,0.787,0.839,0.906,1.037,1.096],"var":[0.347,0.526,0.657,0.785,0.891,0.959,1.008,1.068,1.156,1.255,1.405,1.558],"uc_B":[0.319,0.461,0.561,0.643,0.701,0.735,0.729,0.75,0.791,0.855,0.973,1.047],"sarima_auto_B":[0.332,0.48,0.592,0.681,0.737,0.783,0.762,0.791,0.839,0.89,1.025,1.101],"lgbm":[0.378,0.564,0.697,0.722,0.725,0.813,0.747,0.876,0.895,0.848,0.732,0.932],"combo":[0.333,0.482,0.598,0.645,0.683,0.724,0.691,0.747,0.78,0.803,0.881,0.979]},"hyb_origins":["2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09"],"hyb_corr":[0.1,0.01,0.03,0.2,0.63,0.75,1.37,1.99,2.5,2.81,1.88,1.51,0.51,0.28,1.15,0.77,-0.1,-0.86,-0.46],"hyb_need":[-0.42,0.61,-0.27,-1.71,-1.32,-2.79,-3.11,-2.19,-3.5,-3.3,-4.8,-7.32,-7.93,-9.79,-3.97,-1.56,3.39,4.83,5.54],"uc_actual_k":[138.6,146.4,148.1,148.1,153.3,152.4,151.7,148.8,152.6,152.4,165.3,166.4,167.7,172.1,167.3,167.3,175.2,175.0,166.7,167.7,169.9,180.4,184.9,191.8,188.7,198.0,195.1,195.5,190.3,193.9,189.9,187.0,188.0,188.0,186.8,196.4,192.0,192.0,176.8,165.6,170.3,183.4,187.3,186.4,190.0,193.9,210.9,203.5,196.8,206.7,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,164.2,169.0,170.9,158.3,161.5,169.1,176.3,189.8,198.4,188.6,205.8,197.8,200.4,195.9,198.0,191.1,191.6,193.4,196.3,202.5,213.7,203.1,216.4,213.8,209.4,211.1,216.3,205.9,206.2,207.8,207.8,226.3,227.9,222.7,239.9,226.3,222.5,201.6,205.4,187.5,191.1,194.6,210.3],"uc_level_k":[136.3,138.9,145.4,149.3,154.2,152.9,157.5,156.5,158.0,155.2,160.4,159.5,164.9,163.2,164.4,168.7,176.4,175.4,173.3,176.3,176.1,183.5,179.6,183.7,185.8,187.6,191.9,196.9,192.0,194.1,197.5,196.5,194.9,191.3,181.5,187.9,189.1,181.7,173.9,166.8,172.0,183.4,195.0,195.8,197.0,197.3,204.6,194.6,194.2,195.3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,164.8,171.1,170.4,165.8,169.5,175.5,179.3,184.4,189.0,187.0,193.8,194.8,200.8,198.6,197.3,200.3,200.9,200.9,199.6,196.7,203.4,201.5,203.7,210.6,209.5,214.3,215.4,216.1,216.2,216.0,211.3,219.7,217.1,221.1,225.7,223.0,222.2,205.0,204.3,197.0,200.3,202.5,213.5],"uc_seas_pct":[1.67,5.34,1.8,-0.83,-0.57,-0.31,-3.72,-4.93,-3.44,-1.84,3.08,4.34,1.67,5.41,1.74,-0.79,-0.68,-0.21,-3.83,-4.86,-3.53,-1.7,2.95,4.46,1.57,5.54,1.69,-0.71,-0.88,-0.11,-3.88,-4.83,-3.54,-1.69,2.93,4.54,1.49,5.67,1.67,-0.73,-0.99,-0.03,-3.94,-4.82,-3.55,-1.75,3.08,4.56,1.34,5.79,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-0.37,-1.22,0.29,-4.5,-4.7,-3.68,-1.66,2.97,4.97,0.83,6.17,1.53,-0.16,-1.38,0.36,-4.6,-4.65,-3.74,-1.64,2.94,5.03,0.76,6.22,1.55,-0.05,-1.5,0.44,-4.71,-4.61,-3.81,-1.63,3.0,5.01,0.73,6.32,1.5,0.12,-1.67,0.54,-4.83,-4.57,-3.91,-1.51],"ho_lb":{"airline_B":{"mase":0.668,"mape":4.11,"c80":94.4,"c95":94.4},"uc_B":{"mase":0.749,"mape":4.61,"c80":94.4,"c95":94.4},"combo_ols":{"mase":0.768,"mape":4.66,"c80":94.4,"c95":94.4},"seasonal_naive":{"mase":0.833,"mape":4.94,"c80":88.9,"c95":94.4},"lgbm":{"mase":0.969,"mape":5.78,"c80":81.9,"c95":97.2},"uc_B_events":{"mase":1.324,"mape":8.56,"c80":55.6,"c95":80.6}},"ho_total":{"combo_ols":{"forecast":[6.6384,6.956,6.7313,6.4114,6.785,6.4483,6.5288,6.433,6.4077,6.4602,6.3834,6.7968],"lo80":[6.3661,6.5401,6.2264,5.8748,6.1698,5.8244,5.8598,5.7368,5.6843,5.729,5.6416,5.9574],"hi80":[6.9304,7.4101,7.2909,7.0141,7.4811,7.1605,7.2977,7.2385,7.2491,7.3111,7.2498,7.7861],"lo95":[6.2135,6.3164,5.943,5.5912,5.8278,5.5057,5.5206,5.3633,5.2904,5.2775,5.1884,5.4863],"hi95":[7.1113,7.6898,7.6608,7.3931,7.9481,7.6032,7.7762,7.7755,7.8226,7.9752,7.9226,8.4967]}},"ho_pe_total":{"combo_ols":[-9.06,-1.05,-6.88,-7.89,-3.1,-3.06,-8.89,-2.23,6.31,6.19,6.5,3.78],"uc_B":[-9.28,-0.33,-6.71,-7.24,-2.19,-1.32,-6.7,0.95,8.2,7.91,7.13,4.24],"uc_B_events":[-1.13,9.91,3.16,2.14,7.9,8.5,5.42,13.3,22.74,21.4,20.87,17.59]}};
+const MOD={"lb":{"uc_B":{"mase":0.714,"c80":82.0,"c95":94.2},"lgbm":{"mase":0.744,"c80":91.9,"c95":98.8},"airline_B":{"mase":0.75,"c80":82.5,"c95":94.5},"sarima_auto_B":{"mase":0.751,"c80":82.2,"c95":94.4},"uc_B_events":{"mase":0.776,"c80":78.0,"c95":90.6},"ets_damped":{"mase":0.779,"c80":33.9,"c95":48.7},"hybrid_uc_lgbm":{"mase":0.796,"c80":79.0,"c95":90.6},"uc_B_llt":{"mase":0.801,"c80":83.2,"c95":94.3},"seasonal_naive":{"mase":0.904,"c80":82.0,"c95":96.7},"var":{"mase":0.968,"c80":65.1,"c95":84.3},"prophet_B":{"mase":0.984,"c80":40.3,"c95":67.3},"airline_A":{"mase":0.99,"c80":65.2,"c95":85.8},"airline_C":{"mase":1.037,"c80":100.0,"c95":100.0},"uc_A":{"mase":1.08,"c80":50.4,"c95":69.9},"prophet_A":{"mase":2.068,"c80":53.5,"c95":70.3}},"final":{"mase":0.692,"c80":88.3,"c95":96.9},"byh":{"seasonal_naive":[0.919,0.954,0.946,0.916,0.916,0.912,0.902,0.908,0.898,0.895,0.854,0.826],"ets_damped":[0.499,0.67,0.75,0.795,0.796,0.805,0.823,0.854,0.854,0.87,0.842,0.793],"airline_A":[0.414,0.582,0.699,0.783,0.84,0.909,0.974,1.066,1.207,1.363,1.486,1.561],"airline_B":[0.328,0.482,0.576,0.657,0.728,0.782,0.779,0.787,0.839,0.906,1.037,1.096],"var":[0.347,0.526,0.657,0.785,0.891,0.959,1.008,1.068,1.156,1.255,1.405,1.558],"uc_B":[0.319,0.461,0.561,0.643,0.701,0.735,0.729,0.75,0.791,0.855,0.973,1.047],"sarima_auto_B":[0.332,0.48,0.592,0.681,0.737,0.783,0.762,0.791,0.839,0.89,1.025,1.101],"lgbm":[0.378,0.564,0.697,0.722,0.725,0.813,0.747,0.876,0.895,0.848,0.732,0.932],"combo":[0.333,0.482,0.598,0.645,0.683,0.724,0.691,0.747,0.78,0.803,0.881,0.979]},"hyb_origins":["2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09"],"hyb_corr":[0.1,0.01,0.03,0.2,0.63,0.75,1.37,1.99,2.5,2.81,1.88,1.51,0.51,0.28,1.15,0.77,-0.1,-0.86,-0.46],"hyb_need":[-0.42,0.61,-0.27,-1.71,-1.32,-2.79,-3.11,-2.19,-3.5,-3.3,-4.8,-7.32,-7.93,-9.79,-3.97,-1.56,3.39,4.83,5.54],"uc_actual_k":[138.6,146.4,148.1,148.1,153.3,152.4,151.7,148.8,152.6,152.4,165.3,166.4,167.7,172.1,167.3,167.3,175.2,175.0,166.7,167.7,169.9,180.4,184.9,191.8,188.7,198.0,195.1,195.5,190.3,193.9,189.9,187.0,188.0,188.0,186.8,196.4,192.0,192.0,176.8,165.6,170.3,183.4,187.3,186.4,190.0,193.9,210.9,203.5,196.8,206.7,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,164.2,169.0,170.9,158.3,161.5,169.1,176.3,189.8,198.4,188.6,205.8,197.8,200.4,195.9,198.0,191.1,191.6,193.4,196.3,202.5,213.7,203.1,216.4,213.8,209.4,211.1,216.3,205.9,206.2,207.8,207.8,226.3,227.9,222.7,239.9,226.3,222.5,201.6,205.4,187.5,191.1,194.6,210.3],"uc_level_k":[136.3,138.9,145.4,149.3,154.2,152.9,157.5,156.5,158.0,155.2,160.4,159.5,164.9,163.2,164.4,168.7,176.4,175.4,173.3,176.3,176.1,183.5,179.6,183.7,185.8,187.6,191.9,196.9,192.0,194.1,197.5,196.5,194.9,191.3,181.5,187.9,189.1,181.7,173.9,166.8,172.0,183.4,195.0,195.8,197.0,197.3,204.6,194.6,194.2,195.3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,164.8,171.1,170.4,165.8,169.5,175.5,179.3,184.4,189.0,187.0,193.8,194.8,200.8,198.6,197.3,200.3,200.9,200.9,199.6,196.7,203.4,201.5,203.7,210.6,209.5,214.3,215.4,216.1,216.2,216.0,211.3,219.7,217.1,221.1,225.7,223.0,222.2,205.0,204.3,197.0,200.3,202.5,213.5],"uc_seas_pct":[1.67,5.34,1.8,-0.83,-0.57,-0.31,-3.72,-4.93,-3.44,-1.84,3.08,4.34,1.67,5.41,1.74,-0.79,-0.68,-0.21,-3.83,-4.86,-3.53,-1.7,2.95,4.46,1.57,5.54,1.69,-0.71,-0.88,-0.11,-3.88,-4.83,-3.54,-1.69,2.93,4.54,1.49,5.67,1.67,-0.73,-0.99,-0.03,-3.94,-4.82,-3.55,-1.75,3.08,4.56,1.34,5.79,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-0.37,-1.22,0.29,-4.5,-4.7,-3.68,-1.66,2.97,4.97,0.83,6.17,1.53,-0.16,-1.38,0.36,-4.6,-4.65,-3.74,-1.64,2.94,5.03,0.76,6.22,1.55,-0.05,-1.5,0.44,-4.71,-4.61,-3.81,-1.63,3.0,5.01,0.73,6.32,1.5,0.12,-1.67,0.54,-4.83,-4.57,-3.91,-1.51]};
 const MC={ucb:'#2AA8C4',air:'#9887EF',lgbm:'#E24D8B',fin:'#FFC233',ets:'#E07A3C',rej:'#E07A3C',naive:'#8193AB',act:'#2BC4BF',lvl:'#EAF0F8',dim:'#3A4A63'};
 function Pn(pts){let d='',pen=false;pts.forEach(p=>{if(!p||p[1]==null||!isFinite(p[1])){pen=false;return;}d+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);pen=true;});return d;}
 function spread(items,gap){items.sort((a,b)=>a.y-b.y);for(let i=1;i<items.length;i++)items[i].y=Math.max(items[i].y,items[i-1].y+gap);return items;}
-function barH(x0,yc,len,bh){if(len<0.5)return '';const r=Math.min(4,len),T=yc-bh/2,B=yc+bh/2,E=x0+len;return `M${x0} ${T}H${E-r}Q${E} ${T} ${E} ${T+r}V${B-r}Q${E} ${B} ${E-r} ${B}H${x0}Z`;}
 const HX=[[0,1],[2,3],[5,6],[8,9],[11,12]];
 
 /* line chart over 12 steps (horizons or months) with direct end labels and a crosshair */
@@ -1699,27 +1675,6 @@ function hChart(svg,o){
   lineHover(svg,W,{X0,X1,Ytop,Y0,n,xOf:x,dots:i=>series.map(s=>({y:y(s.v[i]),c:s.c})),
     lines:i=>[o.tipT?o.tipT(i):`${i+1} month${i?'s':''} ahead`,...series.map(s=>`${(s.short||s.label).padEnd(o.pad||10)} ${fv(s.v[i])}`)]});
   return {x,y,g};
-}
-/* horizontal bars with rounded data ends, values at the end, per-bar tooltip */
-function hbars(svg,o){
-  svg.innerHTML='';
-  const {W,X0,X1,max,rows}=o,x=lin(0,max,X0,X1),g=el('g',{},svg),tip=makeTip(svg,W),top=o.top||40,pitch=o.pitch||44,bh=o.bh||20,d0=o.delay??300;
-  if(o.cap)txt(g,0,15,o.cap,'lbl-m');
-  const bottom=top+(rows.length-1)*pitch+bh;
-  (o.ticks||[]).forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:top-6,y2:bottom+4,class:'gridl'},g);txt(g,x(v),bottom+23,o.tf?o.tf(v):v,'ax','middle');});
-  rows.forEach((r,k)=>{
-    const yc=top+k*pitch+bh/2,len=x(Math.min(r.v,max))-X0;
-    txt(g,X0-12,yc+6,r.label,r.bold?'lbl-b':'lbl-s','end');
-    const p=el('path',{d:'',fill:r.c},g);
-    tween(800,e=>p.setAttribute('d',barH(X0,yc,len*e,bh)),d0+k*110);
-    fadeAt(txt(g,X0+len+8,yc+6,o.vf(r.v),'lbl-b'),d0+k*110+700);
-    const h=el('rect',{x:0,y:yc-pitch/2,width:W,height:pitch,fill:'transparent'},svg);
-    markTip(h,tip,X0+len,yc,[r.label,...(r.tip||[o.vf(r.v)])]);
-  });
-  if(o.target!=null){const q=el('g',{},g);
-    el('line',{x1:x(o.target),x2:x(o.target),y1:top-12,y2:bottom+4,stroke:'#EAF0F8','stroke-width':1.5,'stroke-dasharray':'4 4'},q);
-    txt(q,x(o.target),top-18,o.targetLabel,'lbl-m','middle');}
-  return {x,g};
 }
 /* ============================================================
    SLIDE 9 — rolling-origin backtest diagram
@@ -1898,58 +1853,6 @@ STEP.m5={1:()=>{
             {v:B.uc_B,c:MC.ucb,label:'UC'},
             {v:B.lgbm,c:MC.lgbm,label:'LightGBM'},
             {v:B.combo,c:MC.fin,w:3.5,r:5,label:'Combination'}]});
-}};
-
-/* ============================================================
-   SLIDE 14 — the holdout year
-   ============================================================ */
-ENTER.m6=()=>{
-  const svg=document.getElementById('m6c');svg.innerHTML='';document.getElementById('m6b').innerHTML='';
-  const F=MOD.ho_total.combo_ols,pe=MOD.ho_pe_total.combo_ols,i0=100,io=117,iE=129;
-  const W=1146,X0=60,X1=950,Ytop=34,Y0=424,x=i=>X0+(i-i0)*(X1-X0)/(iE-i0);
-  const all=[...PAX_TOTAL.slice(i0,iE+1),...F.lo80,...F.hi80],ymin=Math.floor(Math.min(...all)*2)/2,ymax=Math.ceil(Math.max(...all)*2)/2;
-  const y=lin(ymin,ymax,Y0,Ytop),g=el('g',{},svg),grid=[];for(let v=Math.ceil(ymin);v<=ymax;v+=0.5)grid.push(v);
-  el('rect',{x:x(io),y:Ytop-8,width:X1-x(io)+8,height:Y0-Ytop+8,fill:'rgba(255,194,51,.04)'},g);
-  gridY(g,X0,X1,grid,y,v=>v.toFixed(1));
-  [[100,'May 2024'],[108,'Jan 2025'],[114,'Jul 2025'],[120,'Jan 2026'],[126,'Jul 2026']].forEach(([i,s])=>txt(g,x(i),Y0+24,s,'ax','middle'));
-  el('line',{x1:x(io),x2:x(io),y1:Ytop-16,y2:Y0,stroke:'rgba(234,240,248,.5)','stroke-dasharray':'4 4'},g);
-  txt(g,x(io)+10,Ytop-10,'FORECAST MADE · OCT 2025 →','lbl-m');
-  const a0=PAX_TOTAL[io],fx=k=>x(io+1+k);
-  const band=(lo,hi,fill)=>el('path',{d:P([[x(io),y(a0)],...hi.map((v,k)=>[fx(k),y(v)]),...lo.map((v,k)=>[fx(k),y(v)]).reverse()])+'Z',fill},g);
-  const b80=band(F.lo80,F.hi80,'rgba(255,194,51,.30)');
-  const fl=el('g',{},g);
-  el('path',{d:P([[x(io),y(a0)],...F.forecast.map((v,k)=>[fx(k),y(v)])]),fill:'none',stroke:MC.fin,'stroke-width':2.5,'stroke-dasharray':'8 6'},fl);
-  F.forecast.forEach((v,k)=>dot(fl,fx(k),y(v),MC.fin,4));
-  const hist=el('path',{d:P(PAX_TOTAL.slice(i0,io+1).map((v,k)=>[x(i0+k),y(v)])),fill:'none',stroke:MC.act,'stroke-width':2.5,'stroke-linejoin':'round'},g);
-  const ho=el('g',{},g);
-  el('path',{d:P(PAX_TOTAL.slice(io,iE+1).map((v,k)=>[x(io+k),y(v)])),fill:'none',stroke:MC.act,'stroke-width':2.5,'stroke-linejoin':'round'},ho);
-  PAX_TOTAL.slice(io+1,iE+1).forEach((v,k)=>dot(ho,fx(k),y(v),MC.act,4.5));
-  reveal(svg,[hist],X0,x(io),1100,250,e=>e);
-  reveal(svg,[b80,fl],x(io),X1,1100,1400,e=>e);
-  reveal(svg,[ho],x(io),X1,1500,2700,e=>e);
-  const ends=el('g',{},g);
-  spread([{y:y(PAX_TOTAL[iE])+6,s:`Actual <tspan class="b">${PAX_TOTAL[iE].toFixed(2)}M</tspan>`},{y:y(F.forecast[11])+6,s:`Forecast <tspan class="b">${F.forecast[11].toFixed(2)}M</tspan>`}],24)
-    .forEach(t=>txt(ends,X1+14,t.y,t.s,'lbl-s'));
-  fadeAt(ends,4200);
-  // what went wrong, by phase
-  const ph=el('g',{},g),half=(X1-X0)/(iE-i0)/2,PS=488;
-  const low=pe.slice(0,7).map(Math.abs),high=pe.slice(8);
-  el('rect',{x:fx(0)-half+2,y:PS,width:fx(6)-fx(0)+2*half-4,height:10,rx:3,fill:'#A7B6CC'},ph);
-  txt(ph,fx(0)-half+2,PS-10,`<tspan class="b">Too low by ${Math.round(Math.min(...low))}–${Math.round(Math.max(...low))}%</tspan>: rebound after the runway and T2 reopened`,'lbl-s');
-  el('rect',{x:fx(8)-half+2,y:PS+52,width:fx(11)-fx(8)+2*half-4,height:10,rx:3,fill:'#A7B6CC'},ph);
-  txt(ph,fx(11)+half-2,PS+42,`<tspan class="b">Too high by ${Math.round(Math.min(...high))}–${Math.round(Math.max(...high))}%</tspan>: after Noida airport opened (Jun 2026)`,'lbl-s','end');
-  fadeAt(ph,4400);
-  lineHover(svg,W,{X0,X1,Ytop,Y0,n:iE-i0+1,xOf:k=>x(i0+k),
-    dots:k=>{const i=i0+k,d=[{y:y(PAX_TOTAL[i]),c:MC.act}];if(i>io)d.push({y:y(F.forecast[i-io-1]),c:MC.fin});return d;},
-    lines:k=>{const i=i0+k,L=[monthLabel(i),`Actual    ${PAX_TOTAL[i].toFixed(2)}M`];
-      if(i>io){const j=i-io-1;L.push(`Forecast  ${F.forecast[j].toFixed(2)}M (${sgn(pe[j],1)}%)`,`80% range ${F.lo80[j].toFixed(2)}–${F.hi80[j].toFixed(2)}M`);}return L;}});
-};
-STEP.m6={1:()=>{
-  const H=MOD.ho_lb;
-  hbars(document.getElementById('m6b'),{W:412,X0:112,X1:340,max:1.5,top:42,pitch:32,bh:17,cap:'MASE · ONE START MONTH (OCT 2025)',delay:350,
-    rows:[{label:'Airline',v:H.airline_B.mase,c:MC.air},{label:'UC',v:H.uc_B.mase,c:MC.ucb},{label:'Final',v:H.combo_ols.mase,c:MC.fin,bold:true},
-          {label:'Naive',v:H.seasonal_naive.mase,c:MC.naive},{label:'LightGBM',v:H.lgbm.mase,c:MC.lgbm},{label:'UC + events',v:H.uc_B_events.mase,c:MC.rej}],
-    ticks:[0,0.5,1,1.5],tf:v=>v.toFixed(1),vf:v=>v.toFixed(2)});
 }};
 
 /* ============================================================
